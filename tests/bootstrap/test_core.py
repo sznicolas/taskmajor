@@ -9,7 +9,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from taskmajor.bootstrap.core import _apply_profile, main, parse_profile_args, start_mcp
+from taskmajor.bootstrap.core import (
+    _apply_profile,
+    _apply_sync_config,
+    main,
+    parse_profile_args,
+    start_mcp,
+)
 from taskmajor.domains.profiles.models import (
     ContextDefinition,
     PromptDefinition,
@@ -17,6 +23,7 @@ from taskmajor.domains.profiles.models import (
     UdaDefinition,
 )
 from taskmajor.domains.taskwarrior import TaskMajorConfig
+from taskmajor.domains.taskwarrior.config import SyncConfig
 
 
 def _run_async(coro):
@@ -64,6 +71,96 @@ class TestParseProfileArgs:
         args = parse_profile_args()  # must not raise
 
         assert args.profile is None
+
+
+# ---------------------------------------------------------------------------
+# _apply_sync_config
+# ---------------------------------------------------------------------------
+
+
+class TestApplySyncConfig:
+    def _make_proxy(self):
+        proxy = MagicMock()
+        proxy.config_store = MagicMock()
+        return proxy
+
+    def test_local_backend_writes_server_dir(self):
+        proxy = self._make_proxy()
+        sync_cfg = SyncConfig.model_validate(
+            {"local": {"server_dir": "/tmp/sync"}, "disabled_via_cli": False}
+        )
+
+        _apply_sync_config(sync_cfg, proxy)
+
+        proxy.config_store.set_sync_config.assert_called_once_with(
+            {"sync.local.server_dir": "/tmp/sync"}
+        )
+
+    def test_remote_backend_writes_origin_and_client_id(self):
+        proxy = self._make_proxy()
+        proxy.config_store.get_sync_config.return_value = {}
+        sync_cfg = SyncConfig.model_validate(
+            {
+                "remote": {
+                    "origin": "https://sync.example.com",
+                    "client_id": "abc-123",
+                    "encryption_secret": "secret",
+                },
+                "disabled_via_cli": False,
+            }
+        )
+
+        _apply_sync_config(sync_cfg, proxy)
+
+        call_kwargs = proxy.config_store.set_sync_config.call_args[0][0]
+        assert call_kwargs["sync.server.origin"] == "https://sync.example.com"
+        assert call_kwargs["sync.server.client_id"] == "abc-123"
+        assert call_kwargs["sync.encryption.secret"] == "secret"
+
+    def test_no_sync_writes_empty_map(self):
+        proxy = self._make_proxy()
+        sync_cfg = SyncConfig.model_validate({"local": None, "remote": None, "disabled_via_cli": True})
+
+        _apply_sync_config(sync_cfg, proxy)
+
+        proxy.config_store.set_sync_config.assert_called_once_with({})
+
+    def test_remote_without_optional_fields_omits_them(self):
+        proxy = self._make_proxy()
+        proxy.config_store.get_sync_config.return_value = {}
+        sync_cfg = SyncConfig.model_validate(
+            {
+                "remote": {"origin": "https://sync.example.com"},
+                "disabled_via_cli": False,
+            }
+        )
+
+        _apply_sync_config(sync_cfg, proxy)
+
+        call_kwargs = proxy.config_store.set_sync_config.call_args[0][0]
+        # client_id should be auto-generated (stable UUID)
+        assert "sync.server.client_id" in call_kwargs
+        assert call_kwargs["sync.server.client_id"]  # non-empty
+        assert "sync.encryption.secret" not in call_kwargs
+
+    def test_remote_reuses_existing_client_id_from_taskrc(self):
+        """On restart, an existing client_id in the taskrc must not be replaced."""
+        proxy = self._make_proxy()
+        existing_uuid = "aaaabbbb-cccc-dddd-eeee-ffffffffffff"
+        proxy.config_store.get_sync_config.return_value = {
+            "sync.server.client_id": existing_uuid
+        }
+        sync_cfg = SyncConfig.model_validate(
+            {
+                "remote": {"origin": "https://sync.example.com"},
+                "disabled_via_cli": False,
+            }
+        )
+
+        _apply_sync_config(sync_cfg, proxy)
+
+        call_kwargs = proxy.config_store.set_sync_config.call_args[0][0]
+        assert call_kwargs["sync.server.client_id"] == existing_uuid
 
 
 # ---------------------------------------------------------------------------

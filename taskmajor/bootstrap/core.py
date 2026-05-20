@@ -32,13 +32,12 @@ from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
 log = logging.getLogger(__name__)
 
 
-def resolve_sync_config(sync_cfg: SyncConfig, args: argparse.Namespace) -> SyncConfig:
-    """Apply CLI overrides on top of the parsed SyncConfig (new semantics).
+def merge_sync_cli_overrides(sync_cfg: SyncConfig, args: argparse.Namespace) -> SyncConfig:
+    """Merge CLI sync flags onto the parsed SyncConfig (CLI takes precedence over config.yaml).
 
-    - CLI flags take precedence when provided.
     - --sync-local-dir injects/overrides ``local``.
     - --sync-remote-origin injects/overrides ``remote`` (client_id may also be set).
-    - --no-sync (sync_enabled==False) clears backends (disables sync).
+    - --no-sync clears backends (disables sync).
 
     Args:
         sync_cfg: Parsed SyncConfig model from TaskMajorConfig.
@@ -92,26 +91,47 @@ def parse_profile_args() -> argparse.Namespace:
     return parser.parse_known_args()[0]
 
 
-def _apply_profile(
-    mcp: FastMCP, task_service: TaskService, profile_manager: ProfileManager
-) -> None:
-    """Apply all profile contributions from the loaded chain: UDAs, contexts, prompts, and resources.
+def _apply_sync_config(sync_cfg: SyncConfig, tw_client: TaskWarriorProxy) -> None:
+    """Write SyncConfig into TaskWarrior (taskrc + in-memory adapter state) via the proxy.
 
-    Processes the profile chain (parents first, child last) to apply:
-    - UDAs (from all profiles)
-    - Contexts (from all profiles)
-    - Prompts (registered dynamically)
-    - Resources (registered dynamically)
+    An empty sync_map clears any stale sync.* keys (handles --no-sync / unconfigured).
+    Must be called after proxy creation and before SyncEngine start so that
+    ``is_sync_configured()`` returns the correct value for the engine.
+
+    For remote sync without an explicit client_id, a stable UUID is preserved across
+    restarts: an existing taskrc value is reused, or a new one is generated and persisted.
     """
+    import uuid
+
+    sync_map: dict[str, str | None] = {}
+    if sync_cfg.local:
+        sync_map["sync.local.server_dir"] = sync_cfg.local.server_dir
+    if sync_cfg.remote:
+        sync_map["sync.server.origin"] = sync_cfg.remote.origin
+        if sync_cfg.remote.client_id:
+            sync_map["sync.server.client_id"] = sync_cfg.remote.client_id
+        else:
+            # Preserve a stable client_id across restarts: reuse any existing value in
+            # the taskrc, otherwise generate a new UUID and persist it now.
+            existing = tw_client.config_store.get_sync_config().get("sync.server.client_id")
+            sync_map["sync.server.client_id"] = existing or str(uuid.uuid4())
+        if sync_cfg.remote.encryption_secret:
+            sync_map["sync.encryption.secret"] = sync_cfg.remote.encryption_secret
+    tw_client.config_store.set_sync_config(sync_map)
+    log.info("[SyncConfig] Applied (local=%s, remote=%s)", bool(sync_cfg.local), bool(sync_cfg.remote))
+
+
+def _apply_profile_tw_config(
+    task_service: TaskService, profile_manager: ProfileManager
+) -> None:
+    """Apply UDAs and contexts from all loaded profiles to TaskWarrior."""
     manifests = profile_manager.get_loaded_profiles()
     if not manifests:
         return
 
-    # Apply UDAs and contexts from all profiles in the chain (parents first, child last)
     for manifest in manifests:
         log.info("Applying profile: %s (v%s)", manifest.name, manifest.version)
 
-        # UDAs
         for uda in manifest.udas:
             try:
                 task_service.task_config.add_uda(
@@ -132,10 +152,8 @@ def _apply_profile(
                     exc,
                 )
 
-        # Contexts
         for ctx in manifest.contexts:
             try:
-                # Import ContextDTO if not already imported
                 from taskwarrior.dto.context_dto import ContextDTO
 
                 task_service.task_config.define_context(
@@ -154,7 +172,9 @@ def _apply_profile(
                     exc,
                 )
 
-    # Prompts (from all profiles, merged by PromptLoader)
+
+def _register_profile_mcp(mcp: FastMCP, profile_manager: ProfileManager) -> None:
+    """Register prompts and resources from all loaded profiles on the MCP server."""
     prompt_loader = profile_manager.get_prompt_loader()
     for prompt_name in prompt_loader.list_prompts():
         if not prompt_name or not prompt_name.strip():
@@ -181,7 +201,6 @@ def _apply_profile(
             _make_prompt_callable(prompt_name)
         )
 
-    # Resources (from all profiles, merged by ResourceMapper)
     resource_mapper = profile_manager.get_resource_mapper()
     for uri in resource_mapper.list_resources():
         resource_def = resource_mapper.get_resource(uri)
@@ -198,6 +217,33 @@ def _apply_profile(
                 fn=handler,
             )
         )
+
+
+def _bootstrap_taskwarrior(
+    tw_client: TaskWarriorProxy,
+    sync_cfg: SyncConfig,
+    profile_manager: ProfileManager,
+    task_service: TaskService,
+) -> None:
+    """Apply all TaskWarrior configuration in a single pass: sync, UDAs, contexts.
+
+    Analogous to _apply_profile but focused on the TaskWarrior runtime state,
+    not MCP registration. Must be called after proxy creation and before SyncEngine start.
+    """
+    _apply_sync_config(sync_cfg, tw_client)
+    _apply_profile_tw_config(task_service, profile_manager)
+
+
+def _apply_profile(
+    mcp: FastMCP, task_service: TaskService, profile_manager: ProfileManager
+) -> None:
+    """Apply all profile contributions: UDAs/contexts to TaskWarrior, prompts/resources to MCP.
+
+    Preserved for backward compatibility. Internally delegates to
+    _apply_profile_tw_config and _register_profile_mcp.
+    """
+    _apply_profile_tw_config(task_service, profile_manager)
+    _register_profile_mcp(mcp, profile_manager)
 
 
 def create_mcp(
@@ -257,6 +303,27 @@ def create_mcp(
 
     atexit.register(taskwarrior_client.shutdown)
 
+    profile_manager = ProfileManager(cfg, cli_profile=cli_profile)
+    error_log = AgentErrorLog(cfg.agent_errors_path)
+
+    try:
+        profile_manager.load_all()
+    except ProfileConflictError as exc:
+        log.error("Profile conflict: %s", exc)
+        raise
+
+    task_service = TaskService(taskwarrior_client=taskwarrior_client)
+
+    # Attach task_service to ProfileManager so ResourceMapper can use it
+    profile_manager.set_task_service(task_service)
+    # Load resources now that task_service is available
+    profile_manager.load_components()
+
+    mcp.instructions = profile_manager.get_instructions()
+
+    # Apply sync config and profile TW config (UDAs, contexts) BEFORE starting SyncEngine
+    _bootstrap_taskwarrior(taskwarrior_client, cfg.sync, profile_manager, task_service)
+
     # Create SyncEngine if a sync backend is configured (local or remote)
     sync_engine = None
     from taskmajor.domains.sync.sync_engine import SyncEngine
@@ -276,24 +343,6 @@ def create_mcp(
     else:
         log.info("[SyncEngine] Not starting: no sync backend configured (local/remote absent)")
 
-    profile_manager = ProfileManager(cfg, cli_profile=cli_profile)
-    error_log = AgentErrorLog(cfg.agent_errors_path)
-
-    try:
-        profile_manager.load_all()
-    except ProfileConflictError as exc:
-        log.error("Profile conflict: %s", exc)
-        raise
-
-    task_service = TaskService(taskwarrior_client=taskwarrior_client)
-
-    # Attach task_service to ProfileManager so ResourceMapper can use it
-    profile_manager.set_task_service(task_service)
-    # Load resources now that task_service is available
-    profile_manager.load_components()
-
-    mcp.instructions = profile_manager.get_instructions()
-
     # Compute effective tool whitelist: union of all tools declared in the profile chain.
     # If no profile in the chain declares any tools, the whitelist is empty (no tools registered).
     tool_whitelist: set[str] = set()
@@ -302,7 +351,7 @@ def create_mcp(
     log.info("Effective tool whitelist (%d tools): %s", len(tool_whitelist), sorted(tool_whitelist))
 
     register_all(mcp, task_service, error_log, tool_whitelist=tool_whitelist, sync_engine=sync_engine)
-    _apply_profile(mcp, task_service, profile_manager)
+    _register_profile_mcp(mcp, profile_manager)
 
     return mcp, task_service, error_log
 
@@ -378,7 +427,7 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
     # Set encryption_secret in config.yaml instead.
 
     # Parse all additional arguments as config overrides, but keep command-line args separate
-    cfg = config_override or config
+    cfg = (config_override or config).model_copy(deep=True)
 
     # Parse arguments and update config if necessary
     args, unknown_args = parser.parse_known_args()
@@ -396,7 +445,7 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
         cfg.log_level = args.log_level
 
     # Apply sync CLI overrides (CLI > config.yaml)
-    cfg.sync = resolve_sync_config(cfg.sync, args)
+    cfg.sync = merge_sync_cli_overrides(cfg.sync, args)
 
     # Determine profile from command line or config
     if args.profile:
@@ -468,3 +517,7 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
 async def main():
     """Main entry point for the TaskMajor server."""
     await start_mcp()
+
+
+# Backward-compatibility alias (tests may import the old name)
+resolve_sync_config = merge_sync_cli_overrides

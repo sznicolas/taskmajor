@@ -139,6 +139,16 @@ class TaskConfigService:
         """Get sync server configuration if present."""
         return self._tw.config_store.get_sync_config()
 
+    def set_sync_config(self, config: dict[str, str | None]) -> None:
+        """Write sync configuration to TaskWarrior (taskrc + in-memory adapter state).
+
+        Args:
+            config: Mapping of ``sync.*`` keys to values. Pass an empty dict to
+                clear all sync keys (disables sync).
+        """
+        self._tw.config_store.set_sync_config(config)
+        log.info("Sync config written (%d key(s))", len(config))
+
     def run_sync(self) -> tuple[bool, str]:
         """Execute task sync if configured, otherwise log and return not-configured.
 

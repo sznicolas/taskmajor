@@ -4,84 +4,29 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any
 
 from taskwarrior.dto.context_dto import ContextDTO
 from taskwarrior.dto.uda_dto import UdaConfig
 
 log = logging.getLogger(__name__)
 
-if TYPE_CHECKING:
-    from taskwarrior import TaskWarrior as _TaskWarrior  # noqa: F401
-
-    from ..task_config import TaskConfigService as _TaskConfigService  # noqa: F401
-
-# Expose TaskWarrior and TaskConfigService names at module level so tests can
-# monkeypatch them before import-time heavy dependencies are required.
-TaskWarrior: Any = None  # type: ignore[assignment]
-TaskConfigService: Any = None  # type: ignore[assignment]
-
 __all__ = [
-    "TaskWarrior",
-    "TaskConfigService",
     "init_taskwarrior",
+    "_ensure_paths",
+    "_run_sync",
+    "_configure_udas",
+    "_configure_contexts",
 ]
 
 
 def init_taskwarrior(config) -> None:
-    """Initialize the TaskWarrior environment. Idempotent and blocking."""
+    """Initialize the TaskWarrior environment. Idempotent and blocking.
+
+    Ensures required filesystem paths exist. TaskWarrior instantiation and
+    sync are handled by the proxy and bootstrap layer respectively.
+    """
     _ensure_paths(config)
-
-    global TaskWarrior, TaskConfigService
-
-    if TaskWarrior is None:
-        _TW: Any = None
-        try:
-            from taskwarrior import TaskWarrior as _TW
-        except ImportError:
-            _TW = None
-        TaskWarrior = cast(Any, _TW)  # type: ignore[assignment]
-
-    if TaskConfigService is None:
-        _TCS: Any = None
-        try:
-            from ..task_config import TaskConfigService as _TCS
-        except ImportError:
-            _TCS = None
-        TaskConfigService = cast(Any, _TCS)  # type: ignore[assignment]
-
-    if TaskWarrior is None:
-        raise RuntimeError("py-taskwarrior library not available")
-    if TaskConfigService is None:
-        raise RuntimeError("TaskConfigService not available")
-
-    tw = None
-    signatures = [
-        {"taskrc_file": config.taskrc, "data_location": config.taskdata},
-        {"taskrc": config.taskrc, "data_location": config.taskdata},
-        {"taskrc_file": config.taskrc},
-        {"taskrc": config.taskrc},
-        {"data_location": config.taskdata},
-        {},
-    ]
-    for sig in signatures:
-        kwargs = {k: v for k, v in sig.items() if v is not None}
-        try:
-            tw = TaskWarrior(**kwargs)
-            log.debug("Instantiated TaskWarrior with kwargs: %s", list(kwargs.keys()))
-            break
-        except TypeError:
-            continue
-    if tw is None:
-        try:
-            tw = TaskWarrior()
-            log.debug("Instantiated TaskWarrior with no kwargs (fallback)")
-        except Exception as exc:
-            raise RuntimeError(f"Could not instantiate TaskWarrior: {exc}") from exc
-    svc = TaskConfigService(tw)
-
-    _run_sync(svc, config)
-
     log.info("TaskWarrior initialization complete")
 
 

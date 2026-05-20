@@ -2,8 +2,8 @@
 
 [![CI Tests](https://github.com/nschmeltz/taskmajor/workflows/CI/badge.svg)](https://github.com/nschmeltz/taskmajor/actions/workflows/ci.yml)
 [![Coverage Status](https://img.shields.io/badge/coverage-61%25-brightgreen)](docs/TESTING.md#coverage)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/MCP-v0.1-blueviolet)](#mcp-model-context-protocol)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blueviolet)](#mcp-model-context-protocol)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](#license)
 
 > **TaskMajor MCP. Coordinate your tasks. Execute with precision.**
@@ -26,12 +26,11 @@ Ready to transform your task management? Jump straight into the [Quick Start](#q
 
 ### Prerequisites
 
-- **TaskWarrior v3.0+** is required.
-  - **macOS**: `brew install task`
-  - **Linux/Windows**: Download from [taskwarrior.org](https://taskwarrior.org/download/)
-  - **Alternative**: If you cannot install TaskWarrior locally, use the **Docker** option below which includes a bundled version.
-- **Python 3.10+**
+- **Python 3.12+**
 - **uv** (recommended) or **pip**
+- **No external TaskWarrior binary required** — TaskMajor bundles the [TaskChampion](https://github.com/GothenburgBitFactory/taskchampion) engine via [`taskchampion3-py-dev`](https://pypi.org/project/taskchampion3-py-dev/) (PyO3/Rust). Install and go.
+
+  > **Advanced:** If you want to use an existing `task` CLI installation instead of the embedded engine, ensure TaskWarrior v3.x is on your PATH. See the [pytaskwarrior docs](https://pytaskwarrior.readthedocs.io/en/latest/) for details.
 
 ### Installation & Running
 
@@ -55,17 +54,17 @@ Ready to transform your task management? Jump straight into the [Quick Start](#q
    uv run -m taskmajor.bootstrap.server --help  # shows overridable options like --transport, --server-port, --server-host
    uv run -m taskmajor.bootstrap.server
    ```
-   You should see: `INFO: TaskMajor MCP Server ready`.
+   You should see something like: `INFO Starting TaskMajor (taskrc=~/.taskrc_mcp, ...)`.
 
 4. **Connect Your Agent**
-   That's it. Now, simply configure your AI agent (Hermes, Copilot, Claude, Cursor, ...) to connect to this local MCP server. See the **[Connect Your Agent](docs/user-guides/integrations/simple-agent-setup.md)** guide for copy-paste snippets for your specific editor.
+   That's it. Now, simply configure your AI agent (Hermes, Copilot, Claude, Cursor, ...) to connect to this local MCP server. See the **[Agent Configuration](docs/developer/agent-integrations.md)** guide for copy-paste snippets for your specific editor.
 
 ### Docker Option
-If you prefer containerization or need a bundled TaskWarrior instance:
+If you prefer containerization or need a self-contained environment:
 ```bash
-docker build -t taskmajor . && mkdir taskdata && docker run -d -v $PWD/taskdata:/home/taskmajor/.task_mcp -p 8888:8888 taskmajor
+docker build -t taskmajor . && mkdir taskdata && docker run -d -v $PWD/taskdata:/data -p 8888:8888 taskmajor
 ```
-*Remember to mount your `config.yaml` and TaskWarrior data directory if you want to persist data.*
+*Remember to mount your `config.yaml` if you want to customise TaskWarrior paths or profiles.*
 
 ---
 
@@ -74,7 +73,7 @@ docker build -t taskmajor . && mkdir taskdata && docker run -d -v $PWD/taskdata:
 
 | Section | For |
 |---------|-----|
-| **[Connect Your Agent](docs/user-guides/integrations/simple-agent-setup.md)** | Copilot, Claude Code, Cursor, Hermes |
+| **[Agent Configuration](docs/developer/agent-integrations.md)** | Copilot, Claude Code, Cursor, Hermes |
 | **[Getting Started](docs/getting-started/index.md)** | DevOps / Deployment |
 | **[API Reference](docs/api-reference/index.md)** | Developers / Integrators |
 | **[Architecture](docs/developer/architecture.md)** | System design and concepts |
@@ -103,7 +102,8 @@ MIT License — See [LICENSE](https://github.com/nschmeltz/taskmajor/blob/main/L
 Built with:
 
 - **[FastMCP](https://github.com/jlowin/fastmcp)** — Modern MCP framework
-- **[pytaskwarrior](https://github.com/sznicolas/pytaskwarrior)** — Python TaskWarrior wrapper
+- **[pytaskwarrior](https://github.com/sznicolas/pytaskwarrior)** — Python bindings for TaskWarrior / TaskChampion
+- **[taskchampion3-py-dev](https://pypi.org/project/taskchampion3-py-dev/)** — Embedded TaskChampion engine (PyO3/Rust, no external binary needed)
 - **[Pydantic](https://docs.pydantic.dev/)** — Data validation
 - **[OpenTelemetry](https://opentelemetry.io/)** — Observability
 

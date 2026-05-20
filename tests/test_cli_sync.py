@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from taskmajor.bootstrap.core import resolve_sync_config
+from taskmajor.bootstrap.core import merge_sync_cli_overrides as resolve_sync_config
 from taskmajor.domains.taskwarrior.config import LocalSyncConfig, RemoteSyncConfig, SyncConfig
 
 # ---------------------------------------------------------------------------

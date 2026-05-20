@@ -101,6 +101,9 @@ class _ConfigStoreProxy:
     def get_sync_config(self) -> Any:
         return self._tw_proxy._call_chain(["config_store", "get_sync_config"], True)
 
+    def set_sync_config(self, config: dict) -> None:
+        self._tw_proxy._call_chain(["config_store", "set_sync_config"], True, config)
+
 
 class TaskWarriorProxy:
     """Thread-safe proxy that confines a TaskWarrior instance to a worker thread.

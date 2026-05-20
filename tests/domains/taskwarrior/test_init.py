@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -128,54 +128,16 @@ def test_run_sync_failure_strict_raises_runtime_error():
 
 
 # ---------------------------------------------------------------------------
-# init_taskwarrior — integration-style (mocked TaskWarrior + TaskConfigService)
+# init_taskwarrior
 # ---------------------------------------------------------------------------
 
 
-@patch("taskmajor.domains.taskwarrior.init.TaskConfigService")
-@patch("taskmajor.domains.taskwarrior.init.TaskWarrior")
-def test_init_configures_udas_and_syncs(mock_tw_cls, mock_svc_cls, tmp_path):
+def test_init_taskwarrior_creates_paths(tmp_path):
     taskrc = tmp_path / "taskrc"
     data = tmp_path / "data"
     cfg = _FakeConfig(taskrc=str(taskrc), data=str(data))
 
-    mock_svc = _make_svc()
-    mock_svc_cls.return_value = mock_svc
-
     init_taskwarrior(cfg)
 
-    # GTD preset applies, sync called
-    mock_svc.run_sync.assert_called_once()
-    mock_svc.configure_sync.assert_not_called()
-
-
-@patch("taskmajor.domains.taskwarrior.init.TaskConfigService")
-@patch("taskmajor.domains.taskwarrior.init.TaskWarrior")
-def test_init_strict_mode_raises_on_sync_failure(mock_tw_cls, mock_svc_cls, tmp_path):
-    taskrc = tmp_path / "taskrc"
-    cfg = _FakeConfig(taskrc=str(taskrc), sync_fail_fatal=True)
-
-    mock_svc = _make_svc()
-    mock_svc.run_sync.return_value = (False, "server down")
-    mock_svc_cls.return_value = mock_svc
-
-    with pytest.raises(RuntimeError, match="server down"):
-        init_taskwarrior(cfg)
-
-
-@patch("taskmajor.domains.taskwarrior.init.TaskConfigService")
-@patch("taskmajor.domains.taskwarrior.init.TaskWarrior")
-def test_init_permissive_mode_continues_on_sync_failure(
-    mock_tw_cls, mock_svc_cls, tmp_path, caplog
-):
-    taskrc = tmp_path / "taskrc"
-    cfg = _FakeConfig(taskrc=str(taskrc), sync_fail_fatal=False)
-
-    mock_svc = _make_svc()
-    mock_svc.run_sync.return_value = (False, "server down")
-    mock_svc_cls.return_value = mock_svc
-
-    with caplog.at_level(logging.WARNING):
-        init_taskwarrior(cfg)  # must not raise
-
-    assert any("server down" in r.message for r in caplog.records)
+    assert taskrc.exists()
+    assert data.is_dir()
