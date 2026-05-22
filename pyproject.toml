@@ -46,6 +46,9 @@ writer = [
     "terminaltables3",
 ]
 
+[project.scripts]
+taskmajor = "taskmajor.bootstrap.server:cli"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

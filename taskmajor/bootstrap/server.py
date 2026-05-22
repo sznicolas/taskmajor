@@ -11,7 +11,9 @@ from taskmajor.domains.taskwarrior import config as _task_config
 
 from .core import main
 
-if __name__ == "__main__":
+
+def cli() -> None:
+    """Synchronous entrypoint for the ``taskmajor`` console script."""
     # Ensure early INFO logs (like config loading) are visible before core configures logging
     logging.basicConfig(level=logging.INFO)
     logging.getLogger(__name__).info(
@@ -21,3 +23,7 @@ if __name__ == "__main__":
         getattr(_task_config, "config_file", "<default>"),
     )
     asyncio.run(main())
+
+
+if __name__ == "__main__":
+    cli()

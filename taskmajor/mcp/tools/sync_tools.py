@@ -30,6 +30,25 @@ def register_sync_tools(
     def _allowed(name: str) -> bool:
         return whitelist is None or name in whitelist
 
+    if _allowed("sync"):
+
+        @mcp.tool
+        def sync() -> dict[str, Any]:
+            """Synchronize TaskWarrior tasks with the configured sync server.
+
+            Triggers an immediate sync and returns the result. Use this after
+            making changes you want pushed immediately, or to pull remote updates
+            without waiting for the next scheduled sync.
+
+            Returns:
+                Confirmation message with status.
+            """
+            try:
+                sync_engine.force_sync()
+                return ok("Sync completed successfully.")
+            except Exception as exc:
+                return fail(str(exc), INTERNAL_ERROR)
+
     if _allowed("force_sync"):
 
         @mcp.tool

@@ -100,12 +100,18 @@ def _apply_sync_config(sync_cfg: SyncConfig, tw_client: TaskWarriorProxy) -> Non
 
     For remote sync without an explicit client_id, a stable UUID is preserved across
     restarts: an existing taskrc value is reused, or a new one is generated and persisted.
+
+    For local sync, the server_dir is created if it does not exist.
     """
     import uuid
+    from pathlib import Path
 
     sync_map: dict[str, str | None] = {}
     if sync_cfg.local:
-        sync_map["sync.local.server_dir"] = sync_cfg.local.server_dir
+        server_dir = Path(sync_cfg.local.server_dir).expanduser()
+        server_dir.mkdir(parents=True, exist_ok=True)
+        log.debug("Local sync server dir ready: %s", server_dir)
+        sync_map["sync.local.server_dir"] = str(server_dir)
     if sync_cfg.remote:
         sync_map["sync.server.origin"] = sync_cfg.remote.origin
         if sync_cfg.remote.client_id:
