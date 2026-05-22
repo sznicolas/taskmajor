@@ -1,4 +1,4 @@
-"""Sync MCP tools — force_sync and sync_status.
+"""Sync MCP tools — sync, force_sync, and sync_status.
 
 Registered only when a SyncEngine is active (i.e., when a sync backend is configured).
 """
@@ -30,6 +30,13 @@ def register_sync_tools(
     def _allowed(name: str) -> bool:
         return whitelist is None or name in whitelist
 
+    def _run_sync() -> dict[str, Any]:
+        try:
+            sync_engine.force_sync()
+            return ok("Sync completed successfully.")
+        except Exception as exc:
+            return fail(str(exc), INTERNAL_ERROR)
+
     if _allowed("sync"):
 
         @mcp.tool
@@ -43,11 +50,7 @@ def register_sync_tools(
             Returns:
                 Confirmation message with status.
             """
-            try:
-                sync_engine.force_sync()
-                return ok("Sync completed successfully.")
-            except Exception as exc:
-                return fail(str(exc), INTERNAL_ERROR)
+            return _run_sync()
 
     if _allowed("force_sync"):
 
@@ -61,11 +64,7 @@ def register_sync_tools(
             Returns:
                 Confirmation message with status.
             """
-            try:
-                sync_engine.force_sync()
-                return ok("Sync completed successfully.")
-            except Exception as exc:
-                return fail(str(exc), INTERNAL_ERROR)
+            return _run_sync()
 
     if _allowed("sync_status"):
 

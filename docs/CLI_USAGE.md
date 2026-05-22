@@ -1,26 +1,26 @@
-Tester la CLI `taskmajor`
+Testing the `taskmajor` CLI
 
-Prérequis: activez le virtualenv du projet ou installez le paquet en editable.
+Prerequisites: activate the project's virtualenv or install the package in editable mode.
 
-1) Exécuter sans installer (itération rapide)
+1) Run without installing (fast iteration)
 
   python -m taskmajor.bootstrap.server --no-sync
 
-2) Installer en editable et tester l'entrypoint
+2) Install in editable mode and test the entrypoint
 
   python -m pip install -e .
   taskmajor --help
   taskmajor --no-sync
 
-3) Vérifier création d'un répertoire local de sync
+3) Verify creation of a local sync directory
 
   taskmajor --sync-local-dir ~/.task_mcp/sync_server --no-sync
   ls -ld ~/.task_mcp/sync_server
 
-4) Utiliser un taskrc/taskdata temporaires
+4) Use a temporary taskrc/taskdata
 
   taskmajor --taskrc /tmp/tmptaskrc --taskdata /tmp/taskdata --no-sync
 
 Notes:
-- Ne pas passer de secret sur la ligne de commande (--sync-remote-secret n'est pas supporté).
-- Pour appeler les outils MCP (sync, sync_status), démarrez le serveur puis utilisez le transport approprié (stdio/http).
+- Do not pass secrets on the command line (--sync-remote-secret is not supported).
+- To call the MCP tools (sync, sync_status), start the server then use the appropriate transport (stdio/http).

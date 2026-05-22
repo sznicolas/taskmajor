@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import argparse
 import logging
+import uuid
 from copy import deepcopy
+from pathlib import Path
 from typing import Literal, cast
 
 from fastmcp import FastMCP
@@ -103,9 +105,6 @@ def _apply_sync_config(sync_cfg: SyncConfig, tw_client: TaskWarriorProxy) -> Non
 
     For local sync, the server_dir is created if it does not exist.
     """
-    import uuid
-    from pathlib import Path
-
     sync_map: dict[str, str | None] = {}
     if sync_cfg.local:
         server_dir = Path(sync_cfg.local.server_dir).expanduser()
