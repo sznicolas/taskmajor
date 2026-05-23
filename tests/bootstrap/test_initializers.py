@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from taskmajor.bootstrap.initializers import (
     create_sync_engine,
     create_taskwarrior_proxy,
@@ -13,7 +11,6 @@ from taskmajor.bootstrap.initializers import (
 )
 from taskmajor.domains.taskwarrior.config import SyncConfig, TaskMajorConfig
 from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
-
 
 # ---------------------------------------------------------------------------
 # setup_telemetry

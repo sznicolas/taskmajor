@@ -19,6 +19,7 @@ from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
+
     from taskmajor.domains.sync.sync_engine import SyncEngine
     from taskmajor.domains.taskwarrior import TaskMajorConfig
 

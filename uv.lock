@@ -1694,15 +1694,15 @@ wheels = [
 
 [[package]]
 name = "pytaskwarrior"
-version = "3.0.0"
+version = "3.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "taskchampion3-py-dev" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/a9/af9b9688e075b9fe3e012a8e6c7c10c15a0d9b5cb80cf5a38eef4ed2a694/pytaskwarrior-3.0.0.tar.gz", hash = "sha256:d8059463f5dc937f8a12bad5109828e83f83b2d2246718420fb8ab9fb8f1eb05", size = 48977, upload-time = "2026-05-23T05:03:33.684Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/89/065fc2b357b3c1ee9b062abe6a35d0dcbc58a1acd4e32438f917c2da1a54/pytaskwarrior-3.0.1.tar.gz", hash = "sha256:b96248220760e4f11269b5fa80b7f027d16c2d0e9e50fb93ced0ec203f575628", size = 50030, upload-time = "2026-05-23T07:42:26.691Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/05/94/c7a7e0dd030fcc9db2b391dfe9df97edd356be629fc14d9420a82f891ead/pytaskwarrior-3.0.0-py3-none-any.whl", hash = "sha256:4636670718aa6d4d562e13c29b9ec9d249ac103b76dfad5090c00906a7b73c6d", size = 58069, upload-time = "2026-05-23T05:03:32.422Z" },
+    { url = "https://files.pythonhosted.org/packages/47/21/65de2f2dc436457e540eb528b01422f01298bceb4121aafe871c847d49b4/pytaskwarrior-3.0.1-py3-none-any.whl", hash = "sha256:5b9cd4c48fdfb243f0021fcb0ce529251778cbcdc82924cc0c2d1ae093372e48", size = 59105, upload-time = "2026-05-23T07:42:24.768Z" },
 ]
 
 [[package]]
@@ -2134,7 +2134,7 @@ wheels = [
 
 [[package]]
 name = "taskmajor"
-version = "0.3.2"
+version = "0.3.3rc1"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
@@ -2174,7 +2174,7 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.60b1,<1.0.0" },
     { name = "opentelemetry-sdk", specifier = ">=1.39.1,<2.0.0" },
     { name = "pydantic", specifier = ">=2.8,<3.0.0" },
-    { name = "pytaskwarrior", specifier = ">=3.0.0,<4.0.0" },
+    { name = "pytaskwarrior", specifier = ">=3.0.1,<4.0.0" },
     { name = "pyyaml", specifier = ">=6.0.2,<7.0.0" },
 ]
 

@@ -5,7 +5,6 @@ import inspect
 import sys
 from pathlib import Path
 
-import pytest
 import yaml
 
 from taskmajor.bootstrap.core import parse_profile_args

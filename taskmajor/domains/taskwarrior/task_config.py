@@ -30,7 +30,7 @@ class TaskConfigService:
         # System default
         import datetime
 
-        return str(datetime.datetime.now(datetime.UTC).astimezone().tzinfo)
+        return str(datetime.datetime.now(datetime.timezone.utc).astimezone().tzinfo)
 
     def set_timezone(self, timezone: str) -> None:
         """Set timezone via `task config timezone <value>`.
