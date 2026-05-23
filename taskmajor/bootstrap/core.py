@@ -272,8 +272,26 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
     """
     import sys
 
-    cfg = (config_override or config).model_copy(deep=True)
     args = parse_server_args()
+
+    # --config / -c: reload config from a specific file or workspace directory.
+    # This takes precedence over the module-level singleton and any config_override.
+    if args.config:
+        cfg = TaskMajorConfig.load(args.config)
+    else:
+        cfg = (config_override or config).model_copy(deep=True)
+
+    # --profiles-dir / -D: explicit extra profiles directory (highest precedence).
+    # Falls back to auto-detection of <config-dir>/profiles/ when --config is a workspace dir.
+    # config.yaml's extra_profiles_dir is already in cfg after load(); CLI overrides it.
+    if getattr(args, "profiles_dir", None):
+        cfg.extra_profiles_dir = args.profiles_dir
+    elif not cfg.extra_profiles_dir and args.config:
+        config_path = Path(args.config).expanduser()
+        if config_path.is_dir():
+            auto_profiles = config_path / "profiles"
+            if auto_profiles.exists() and auto_profiles.is_dir():
+                cfg.extra_profiles_dir = str(auto_profiles)
 
     if args.taskrc:
         cfg.taskrc = args.taskrc

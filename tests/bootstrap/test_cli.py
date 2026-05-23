@@ -75,6 +75,51 @@ class TestBuildServerParser:
         ]
         assert "--sync-remote-secret" not in option_strings
 
+    def test_port_short_form(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--port", "9000"])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.server_port == 9000
+
+    def test_port_long_legacy_form(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--server-port", "9001"])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.server_port == 9001
+
+    def test_host_short_form(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-H", "0.0.0.0"])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.server_host == "0.0.0.0"
+
+    def test_host_long_alias(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--host", "0.0.0.0"])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.server_host == "0.0.0.0"
+
+    def test_host_long_legacy_form(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--server-host", "127.0.0.1"])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.server_host == "127.0.0.1"
+
+    def test_config_long_form(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--config", str(tmp_path)])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.config == str(tmp_path)
+
+    def test_config_short_form(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-c", str(tmp_path)])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.config == str(tmp_path)
+
+    def test_profiles_dir_long_form(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--profiles-dir", str(tmp_path)])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.profiles_dir == str(tmp_path)
+
+    def test_profiles_dir_short_form(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-D", str(tmp_path)])
+        args, _ = _build_server_parser().parse_known_args()
+        assert args.profiles_dir == str(tmp_path)
+
 
 # ---------------------------------------------------------------------------
 # parse_server_args
@@ -107,6 +152,8 @@ class TestParseProfileArgs:
         assert args.profile is None
         assert args.no_profiles is False
         assert args.transport is None
+        assert args.config is None
+        assert args.profiles_dir is None
 
     def test_profile_flag(self, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["taskmajor", "--profile", "productivity"])
@@ -122,6 +169,26 @@ class TestParseProfileArgs:
         monkeypatch.setattr(sys, "argv", ["taskmajor", "--transport", "sse"])
         args = parse_profile_args()
         assert args.transport == "sse"
+
+    def test_config_long_flag(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--config", str(tmp_path)])
+        args = parse_profile_args()
+        assert args.config == str(tmp_path)
+
+    def test_config_short_flag(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-c", str(tmp_path)])
+        args = parse_profile_args()
+        assert args.config == str(tmp_path)
+
+    def test_profiles_dir_long_flag(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "--profiles-dir", str(tmp_path)])
+        args = parse_profile_args()
+        assert args.profiles_dir == str(tmp_path)
+
+    def test_profiles_dir_short_flag(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-D", str(tmp_path)])
+        args = parse_profile_args()
+        assert args.profiles_dir == str(tmp_path)
 
 
 # ---------------------------------------------------------------------------

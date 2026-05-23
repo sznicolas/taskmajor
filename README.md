@@ -24,57 +24,28 @@ Ready to transform your task management? Jump straight into the [Quick Start](#q
 
 ## 🚀 Quick Start
 
-### Prerequisites
-
-- **Python 3.10+**
-- **uv** (recommended) or **pip**
-- **No external TaskWarrior binary required** — TaskMajor bundles the [TaskChampion](https://github.com/GothenburgBitFactory/taskchampion) engine via [`taskchampion3-py-dev`](https://pypi.org/project/taskchampion3-py-dev/) (PyO3/Rust). Install and go.
-
-  > **Advanced:** If you want to use an existing `task` CLI installation instead of the embedded engine, ensure TaskWarrior v3.x is on your PATH. See the [pytaskwarrior docs](https://pytaskwarrior.readthedocs.io/en/latest/) for details.
-
-### Installation & Running
-
-1. **Clone and Install**
-   ```bash
-   git clone https://github.com/nschmeltz/taskmajor.git
-   cd taskmajor
-   uv sync
-   ```
-
-   **Optional: OpenTelemetry / OTLP export**
-   Telemetry (traces, metrics, log export) is an optional extra. Install it only if you have an OTLP-compatible backend (Jaeger, Grafana, etc.):
-   ```bash
-   pip install taskmajor[telemetry]
-   # or
-   uv sync --extra telemetry
-   ```
-2. **(Optional) Configure**
-   > **Important for TaskWarrior users:** If you already have a TaskWarrior database, you **must** edit `taskmajor/config/config.yaml` if you want to share your existing data directory.
-   >
-   > ```yaml
-   > # taskmajor/config/config.yaml
-   > taskrc: /path/to/your/.taskrc # default: ~/.taskrc_mcp
-   > taskdata: /path/to/your/.task # default: ~/.task_mcp/
-   > ```
-
-3. **Launch the Server**
-   ```bash
-   uv run -m taskmajor.bootstrap.server --help  # shows overridable options like --transport, --server-port, --server-host
-   uv run -m taskmajor.bootstrap.server
-   ```
-   You should see something like: `INFO Starting TaskMajor (taskrc=~/.taskrc_mcp, ...)`.
-
-4. **Connect Your Agent**
-   That's it. Now, simply configure your AI agent (Hermes, Copilot, Claude, Cursor, ...) to connect to this local MCP server. See the **[Agent Configuration](docs/developer/agent-integrations.md)** guide for copy-paste snippets for your specific editor.
-
-### Docker Option
-If you prefer containerization or need a self-contained environment:
 ```bash
-docker build -t taskmajor . && mkdir taskdata && docker run -d -v $PWD/taskdata:/data -p 8888:8888 taskmajor
+pip install taskmajor
+taskmajor
 ```
-*Remember to mount your `config.yaml` if you want to customise TaskWarrior paths or profiles.*
+
+The server starts at `http://localhost:8888`. Point your AI agent at it — see **[Agent Configuration](docs/developer/agent-integrations.md)** for copy-paste snippets for Claude, Copilot, Cursor, and others.
+
+> **That's it.** TaskMajor bundles its own TaskWarrior engine — no binary to install.
 
 ---
+
+**Go further:**
+
+- 📦 **[Installation options](docs/getting-started/index.md)** — uv, Docker, from source
+- ⚙️ **[Configuration & CLI](docs/CLI_USAGE.md)** — workspace dir (`-c`), config file, all flags
+- 🎭 **[Profiles](docs/user-guides/profiles/profile-system.md)** — GTD, project management, or your own workflow
+
+  ```bash
+  taskmajor --profile standard      # default: task CRUD + agenda
+  taskmajor --profile productivity  # GTD: reviews, energy levels, contexts
+  taskmajor --profile project-mgmt  # sprints, blockers, effort tracking
+  ```
 
 
 ## 📚 Documentation

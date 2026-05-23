@@ -5,6 +5,8 @@ TaskMajor is a MCP server bridging AI agents to TaskWarrior. It exposes tools an
 ## Modules
 
 - **`bootstrap/`** — server factory (`create_mcp()`), entry point. Orchestrates initialization order: telemetry → FastMCP → TaskWarrior → **proxy** → **SyncEngine** (optional) → profiles → TaskService → resources → tools → start. Sub-modules: `cli.py` (CLI argument parsing), `initializers.py` (resource creation: telemetry, proxy, sync engine).
+
+  Key CLI flags: `--config`/`-c` (workspace dir or config file), `--profiles-dir`/`-D` (extra profile search dir), `--profile` (profile name), `--port`/`-p`, `--host`/`-H`, `--transport`.
 - **`domains/`** — business logic: `tasks/` (TaskService, filters, storage), `profiles/` (loading, composition), `taskwarrior/` (config wrapper), `observability/`, `agent/`, `sync/` (SyncEngine, SyncHealth).
 - **`mcp/`** — MCP layer: `tools/` (callable operations), `resources/` (read-only views), `prompts/`, `templates/`.
 - **`profiles/`** — built-in profile definitions (base, minimal, standard, productivity, project-mgmt).

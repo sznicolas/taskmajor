@@ -4,6 +4,47 @@ This page gives a short overview of profiles. For the authoritative, detailed co
 
 - [Profile composition rules](../../developer/profile-composition.md)
 
+## Custom profiles after `pip install`
+
+You don't need to touch any package files. Create a **workspace directory** anywhere on your system:
+
+```
+~/.config/myproject/
+  config.yaml
+  profiles/
+    myprofile/
+      manifest.yaml
+      instructions/
+        010_context.md     ← optional
+```
+
+**`config.yaml`** — minimal example:
+```yaml
+profile: myprofile
+transport: stdio
+taskrc: ~/.taskrc          # reuse your existing TaskWarrior data
+taskdata: ~/.task
+```
+
+**`profiles/myprofile/manifest.yaml`** — extend any built-in:
+```yaml
+name: myprofile
+version: 1.0.0
+extends: [standard]
+```
+
+Start the server with one flag:
+```bash
+taskmajor -c ~/.config/myproject
+```
+
+TaskMajor loads `config.yaml`, finds `myprofile` in `profiles/`, and resolves `standard` from the built-in package — **nothing to copy, nothing to symlink**.
+
+The `profiles/` directory can contain as many custom profiles as you like. Switch between them with `--profile`:
+```bash
+taskmajor -c ~/.config/myproject --profile myotherprofile
+```
+
 ## What is a profile?
 
 A profile is a directory containing a `manifest.yaml` plus optional files (prompts, `instructions/` fragments, resources.yaml). Profiles are the primary extension mechanism for TaskMajor.

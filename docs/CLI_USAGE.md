@@ -1,26 +1,102 @@
-Testing the `taskmajor` CLI
+# CLI Reference
 
-Prerequisites: activate the project's virtualenv or install the package in editable mode.
+## Quick option summary
 
-1) Run without installing (fast iteration)
+| Flag | Short | Description |
+|---|---|---|
+| `--config` | `-c` | Config file or workspace directory (see below) |
+| `--profiles-dir` | `-D` | Extra profiles directory |
+| `--profile` | | Profile name to activate |
+| `--transport` | | `stdio`, `streamable-http`, or `sse` |
+| `--port` | `-p` | Server port (alias for `--server-port`) |
+| `--host` | `-H` | Server host (alias for `--server-host`) |
+| `--taskrc` | | Path to TaskWarrior config file |
+| `--taskdata` | | Path to TaskWarrior data directory |
+| `--log-level` | | Log level (`DEBUG`, `INFO`, …) |
+| `--no-profiles` | | Disable profile loading |
+| `--no-sync` | | Disable TaskWarrior sync |
 
-  python -m taskmajor.bootstrap.server --no-sync
+## Workspace directory (`-c`)
 
-2) Install in editable mode and test the entrypoint
+The simplest way to configure TaskMajor after `pip install` is a **workspace directory**:
 
-  python -m pip install -e .
-  taskmajor --help
-  taskmajor --no-sync
+```
+~/.config/myproject/
+  config.yaml          ← server settings, profile name, etc.
+  profiles/
+    myprofile/
+      manifest.yaml    ← extends: [standard]
+      instructions/
+        010_context.md
+```
 
-3) Verify creation of a local sync directory
+Point TaskMajor at this directory with a single flag:
 
-  taskmajor --sync-local-dir ~/.task_mcp/sync_server --no-sync
-  ls -ld ~/.task_mcp/sync_server
+```bash
+taskmajor -c ~/.config/myproject
+```
 
-4) Use a temporary taskrc/taskdata
+What happens automatically:
+- `config.yaml` is loaded if present
+- `profiles/` subdirectory is added to the profile search path
+- The profile named in `config.yaml` (`profile: myprofile`) is activated
 
-  taskmajor --taskrc /tmp/tmptaskrc --taskdata /tmp/taskdata --no-sync
+You can still override any setting on the command line:
 
-Notes:
-- Do not pass secrets on the command line (--sync-remote-secret is not supported).
-- To call the MCP tools (sync, sync_status), start the server then use the appropriate transport (stdio/http).
+```bash
+taskmajor -c ~/.config/myproject --profile myotherprofile -p 9000
+```
+
+### Minimal `config.yaml`
+
+```yaml
+profile: myprofile
+transport: stdio           # or streamable-http
+taskrc: ~/.taskrc          # reuse your existing TaskWarrior data
+taskdata: ~/.task
+```
+
+### Minimal `profiles/myprofile/manifest.yaml`
+
+```yaml
+name: myprofile
+version: 1.0.0
+extends: [standard]        # inherits everything from the built-in standard profile
+```
+
+`standard` (and any other built-in) is resolved automatically — no need to copy anything.
+
+## Profile search order
+
+When resolving a profile name, TaskMajor searches in this order:
+
+1. Absolute filesystem path (if the name looks like a path)
+2. `--profiles-dir` / `config.yaml` `extra_profiles_dir` / workspace `profiles/`
+3. `~/.config/taskmajor/profiles/<name>/`
+4. Built-in package profiles (`base`, `minimal`, `standard`, `productivity`, `project-mgmt`)
+
+## Testing examples
+
+```bash
+# Minimal run (no install)
+python -m taskmajor.bootstrap.server --no-sync
+
+# Install editable and test entrypoint
+pip install -e .
+taskmajor --help
+taskmajor --no-sync
+
+# Workspace workflow
+taskmajor -c ~/.config/myproject
+
+# Override port and transport
+taskmajor -c ~/.config/myproject -p 9000 --transport streamable-http
+
+# Temporary taskrc/taskdata for isolation
+taskmajor --taskrc /tmp/tmptaskrc --taskdata /tmp/taskdata --no-sync
+
+# Local sync
+taskmajor --sync-local-dir ~/.task_mcp/sync_server
+```
+
+**Note:** Do not pass secrets on the command line (`--sync-remote-secret` is intentionally not supported).

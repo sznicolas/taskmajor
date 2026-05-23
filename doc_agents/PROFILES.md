@@ -4,6 +4,35 @@ A profile is a declarative workflow definition. It controls what an agent can do
 
 Source: `taskmajor/profiles/`
 
+## User Profiles (after pip install)
+
+Users can create custom profiles that extend built-ins **without modifying the package**. The simplest workflow is a workspace directory:
+
+```
+~/.config/myproject/
+  config.yaml          # profile: myprofile, transport: stdio
+  profiles/
+    myprofile/
+      manifest.yaml    # extends: [standard]
+      instructions/
+        010_context.md
+```
+
+```bash
+taskmajor -c ~/.config/myproject
+```
+
+`-c <dir>` auto-detects `config.yaml` and `profiles/` inside the directory. The custom profile resolves `extends: [standard]` from the built-in package — no copying required.
+
+### Profile Search Order (4 tiers)
+
+1. **Absolute path** — if the profile string is an absolute filesystem path
+2. **`extra_profiles_dir`** — from `--profiles-dir`/`-D` CLI or auto-detected `<workspace>/profiles/`
+3. **User config dir** — `~/.config/taskmajor/profiles/<name>/`
+4. **Built-in package** — `taskmajor/profiles/<name>/`
+
+`extra_profiles_dir` can also be set in `config.yaml` for Docker / no-CLI setups.
+
 ## Inheritance Chain
 
 ```

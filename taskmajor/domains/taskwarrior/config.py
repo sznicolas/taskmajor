@@ -80,6 +80,10 @@ class TaskMajorConfig(BaseModel):
     # If set to a path like "~/.task", agent shares user's real task database
     taskdata: str | None = None
     profiles_dir: str = str((Path(__file__).parent.parent.parent / "profiles").resolve())
+    # User-supplied extra profiles directory. Profile names are searched here before
+    # ~/.config/taskmajor/profiles/ and the built-in package profiles.
+    # Set via --profiles-dir / -D on the CLI, or auto-detected from a --config workspace dir.
+    extra_profiles_dir: str | None = None
     profile: str = "standard"
 
     # Path to the loaded TaskMajor config file (config.yaml) or the path that would be used
@@ -102,7 +106,8 @@ class TaskMajorConfig(BaseModel):
     otel_logs_endpoint: str | None = None
 
     @field_validator(
-        "taskrc", "taskdata", "agent_errors_path", "profiles_dir", "config_file", mode="before"
+        "taskrc", "taskdata", "agent_errors_path", "profiles_dir", "extra_profiles_dir",
+        "config_file", mode="before"
     )
     @classmethod
     def _expand_path(cls, value: Any) -> Any:

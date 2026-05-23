@@ -198,12 +198,13 @@ class ProfileManager:
                 self._registered_resource_uris[uri] = manifest.name
 
     def _resolve_profile_path(self, profile: str) -> Path:
-        """Resolve profile directory using 3-tier search.
+        """Resolve profile directory using 4-tier search.
 
         Search order:
-        1. Absolute path (if provided and exists)
-        2. User config: ~/.config/taskmajor/profiles/<name>/
-        3. Built-in: taskmajor/profiles/<name>/
+        1. Absolute path (if provided and exists) — supports ``extends`` chains with abs paths
+        2. ``extra_profiles_dir`` from config (CLI ``--profiles-dir`` / auto-detected workspace)
+        3. User config: ``~/.config/taskmajor/profiles/<name>/``
+        4. Built-in: ``profiles_dir`` from config (package built-ins)
 
         Args:
             profile: Profile name or absolute path
@@ -220,14 +221,21 @@ class ProfileManager:
             log.debug("Resolved profile '%s' to absolute path: %s", profile, candidate)
             return candidate
 
-        # 2. User config: ~/.config/taskmajor/profiles/<name>/
+        # 2. extra_profiles_dir (workspace or --profiles-dir)
+        if self._config.extra_profiles_dir:
+            extra = Path(self._config.extra_profiles_dir) / profile
+            if extra.exists() and extra.is_dir():
+                log.debug("Resolved profile '%s' via extra_profiles_dir: %s", profile, extra)
+                return extra
+
+        # 3. User config: ~/.config/taskmajor/profiles/<name>/
         user_dir = Path.home() / ".config" / "taskmajor" / "profiles" / profile
         if user_dir.exists() and user_dir.is_dir():
             log.debug("Resolved profile '%s' to user config: %s", profile, user_dir)
             return user_dir
 
-        # 3. Built-in: taskmajor/profiles/<name>/
-        pkg_dir = Path(__file__).parent.parent.parent / "profiles" / profile
+        # 4. Built-in profiles dir (from config, defaults to package profiles/)
+        pkg_dir = Path(self._config.profiles_dir) / profile
         if pkg_dir.exists() and pkg_dir.is_dir():
             log.debug("Resolved profile '%s' to built-in: %s", profile, pkg_dir)
             return pkg_dir
@@ -236,6 +244,7 @@ class ProfileManager:
         raise FileNotFoundError(
             f"Profile '{profile}' not found. Searched: "
             f"(absolute) {candidate}, "
+            f"(extra) {Path(self._config.extra_profiles_dir) / profile if self._config.extra_profiles_dir else 'n/a'}, "
             f"(user) {user_dir}, "
             f"(built-in) {pkg_dir}"
         )

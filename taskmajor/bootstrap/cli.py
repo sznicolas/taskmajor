@@ -17,12 +17,41 @@ def _build_server_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--taskrc", help="TaskWarrior config file path")
     parser.add_argument("--taskdata", help="TaskWarrior data directory path")
-    parser.add_argument("--server-port", type=int, help="Server port number")
-    parser.add_argument("--server-host", help="Server host address")
+    parser.add_argument(
+        "--port", "--server-port",
+        dest="server_port",
+        type=int,
+        metavar="PORT",
+        help="Server port number",
+    )
+    parser.add_argument(
+        "--host", "-H", "--server-host",
+        dest="server_host",
+        metavar="HOST",
+        help="Server host address",
+    )
     parser.add_argument("--log-level", help="Log level")
     parser.add_argument("--profile", help="Profile name to use")
     parser.add_argument("--transport", help="MCP transport (stdio, streamable-http, sse)")
     parser.add_argument("--no-profiles", action="store_true", help="Disable profile loading")
+    parser.add_argument(
+        "--config", "-c",
+        dest="config",
+        metavar="PATH",
+        help=(
+            "Config file (config.yaml) or workspace directory. "
+            "A workspace directory is auto-scanned for config.yaml and a profiles/ subdirectory."
+        ),
+    )
+    parser.add_argument(
+        "--profiles-dir", "-D",
+        dest="profiles_dir",
+        metavar="DIR",
+        help=(
+            "Extra profiles directory prepended to the profile search path. "
+            "Overrides the profiles/ auto-detection from --config."
+        ),
+    )
 
     sync_group = parser.add_mutually_exclusive_group()
     sync_group.add_argument(
@@ -82,7 +111,7 @@ def parse_server_args() -> argparse.Namespace:
 
 
 def parse_profile_args() -> argparse.Namespace:
-    """Quick parse for profile/transport flags only (used by profile resolution)."""
+    """Quick parse for profile/transport/config flags only (used by profile resolution)."""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--profile", dest="profile", default=None)
     parser.add_argument("--no-profiles", action="store_true", default=False)
@@ -92,6 +121,8 @@ def parse_profile_args() -> argparse.Namespace:
         default=None,
         help="MCP transport (stdio, streamable-http, sse)",
     )
+    parser.add_argument("--config", "-c", dest="config", default=None)
+    parser.add_argument("--profiles-dir", "-D", dest="profiles_dir", default=None)
     return parser.parse_known_args()[0]
 
 
