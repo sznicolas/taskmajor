@@ -60,9 +60,7 @@ Important: the `stdio` transport is not a network transport — it connects the 
 
 ## Synchronization Configuration
 
-Synchronization is controlled by the `tw_conf.sync` block in `config.yaml`.
-It is **enabled by default** if a `local` or `remote` backend is present.
-If neither is present, a default local backend is injected automatically for robustness.
+Synchronization is **opt-in**: it is enabled only when a `local` or `remote` backend is explicitly configured in `config.yaml` or via CLI flags. If neither is present, sync is disabled — no backend is injected automatically.
 
 ### Configuration Example
 
@@ -72,11 +70,11 @@ tw_conf:
   taskdata: "~/.task_mcp"
   
   sync:
-    mode: "periodic"          # periodic | manual
-    interval_seconds: 300     # ignored if mode: manual
+    mode: "manual"            # manual (default) | periodic
+    interval_seconds: 300     # only used when mode: periodic
     on_exit: true             # force sync on shutdown
     
-    # Local backend (default, robustness)
+    # Local backend
     local:
       server_dir: "~/.task_mcp/sync_server"
     
@@ -97,9 +95,14 @@ tw_conf:
 
 ### Behavior
 
-- **Default**: If `sync:` exists but no `local` or `remote` is defined, a local backend is auto-injected at `~/.task_mcp/sync_server`.
-- **Disabled**: If `--no-sync` is passed or if `sync:` is completely absent, no sync occurs.
-- **Guard**: If sync is configured but invalid (e.g., remote without origin), it logs a warning and skips sync.
+- **Default mode**: `manual` — no automatic sync during a session. Sync only fires on explicit `sync` tool call or at exit (`on_exit: true`).
+- **Opt-in**: sync is disabled unless a `local` or `remote` backend is explicitly configured in `config.yaml` or via CLI flags.
+- **`--no-sync`**: Clears any configured backend, ensuring no sync occurs regardless of config.
+- **Guard**: If sync is configured but invalid (e.g., remote without origin), validation fails at startup.
+
+### Sync tools in profiles
+
+`sync` and `sync_status` tools are declared in the `standard` profile (and any profile that extends it). They are only registered when a `SyncEngine` is active (i.e., a backend is configured). If no backend is configured the tools are silently absent — no error.
 
 ## See also
 - MCP interface reference: `doc_agents/MCP_INTERFACE.md`

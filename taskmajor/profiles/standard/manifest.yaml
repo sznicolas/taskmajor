@@ -29,6 +29,10 @@ tools:
   # Diagnostics
   - report_error
 
+  # Sync (only active when a sync backend is configured)
+  - sync
+  - sync_status
+
 # Standard resources
 resources:
   - uri: "taskmajor://agenda/today"

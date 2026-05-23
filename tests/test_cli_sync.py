@@ -53,11 +53,13 @@ def _yaml_sync(**kwargs) -> SyncConfig:
 
 
 class TestDefaultsAndInjection:
-    def test_default_injects_local_backend(self):
+    def test_default_has_no_backend(self):
+        """Sync is opt-in: SyncConfig() with no args must not configure any backend."""
         cfg = SyncConfig()
-        assert cfg.is_configured is True
-        assert isinstance(cfg.local, LocalSyncConfig)
-        assert "sync_server" in cfg.local.server_dir
+        assert cfg.is_configured is False
+        assert cfg.local is None
+        assert cfg.remote is None
+        assert cfg.mode == "manual"
 
 
 class TestCLIOverrides:
@@ -81,8 +83,7 @@ class TestCLIOverrides:
         assert result.is_configured is True
 
     def test_no_sync_clears_backends(self):
-        cfg = _yaml_sync()
-        # first ensure there is a backend
+        cfg = _yaml_sync(local={"server_dir": "/tmp/sync"})
         assert cfg.is_configured is True
         result = resolve_sync_config(cfg, _ns(sync_enabled=False))
         assert result.local is None

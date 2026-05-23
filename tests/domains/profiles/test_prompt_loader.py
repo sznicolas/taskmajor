@@ -1,4 +1,4 @@
-from taskmajor.domains.profiles.models import ProfileManifest
+from taskmajor.domains.profiles.models import ProfileManifest, PromptDeclaration
 from taskmajor.domains.profiles.prompt_loader import PromptLoader
 
 
@@ -70,3 +70,54 @@ def test_list_prompts_returns_all_names(tmp_path):
     loader = PromptLoader()
     loader.load_from_profile(profile_dir, make_manifest())
     assert set(loader.list_prompts()) == {"a", "b", "c"}
+
+
+def make_manifest_with_prompts(name, declarations):
+    m = make_manifest(name)
+    m.prompts = declarations
+    return m
+
+
+def test_manifest_declared_prompt_loaded_from_file(tmp_path):
+    profile_dir = tmp_path / "profile"
+    profile_dir.mkdir()
+    (profile_dir / "custom.md").write_text("declared content", encoding="utf-8")
+    decl = PromptDeclaration(name="my_prompt", file="custom.md")
+    manifest = make_manifest_with_prompts("profile", [decl])
+    loader = PromptLoader()
+    loader.load_from_profile(profile_dir, manifest)
+    assert loader.get_prompt("my_prompt") == "declared content"
+
+
+def test_manifest_declared_prompt_overrides_filesystem(tmp_path):
+    """Manifest declaration wins over same-named filesystem prompt."""
+    profile_dir = make_profile_dir(tmp_path, {"p.md": "from filesystem"})
+    (profile_dir / "override.md").write_text("from manifest", encoding="utf-8")
+    decl = PromptDeclaration(name="p", file="override.md")
+    manifest = make_manifest_with_prompts("profile", [decl])
+    loader = PromptLoader()
+    loader.load_from_profile(profile_dir, manifest)
+    assert loader.get_prompt("p") == "from manifest"
+
+
+def test_manifest_declared_prompt_missing_file_is_skipped(tmp_path, caplog):
+    profile_dir = tmp_path / "profile"
+    profile_dir.mkdir()
+    decl = PromptDeclaration(name="ghost", file="nonexistent.md")
+    manifest = make_manifest_with_prompts("profile", [decl])
+    loader = PromptLoader()
+    import logging
+    with caplog.at_level(logging.WARNING):
+        loader.load_from_profile(profile_dir, manifest)
+    assert loader.get_prompt("ghost") is None
+    assert "not found" in caplog.text
+
+
+def test_get_all_definitions_returns_all_prompts(tmp_path):
+    profile_dir = make_profile_dir(tmp_path, {"a.md": "A content", "b.md": "B content"})
+    loader = PromptLoader()
+    loader.load_from_profile(profile_dir, make_manifest())
+    defs = loader.get_all_definitions()
+    assert set(defs.keys()) == {"a", "b"}
+    assert defs["a"].content == "A content"
+    assert defs["a"].source_profile == "profile"

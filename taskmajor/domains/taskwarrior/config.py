@@ -46,13 +46,11 @@ class SyncConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    mode: Literal["periodic", "manual"] = "periodic"
+    mode: Literal["periodic", "manual"] = "manual"
     interval_seconds: int = 300
     on_exit: bool = True
     local: LocalSyncConfig | None = None
     remote: RemoteSyncConfig | None = None
-    # Internal flag set by CLI resolver to indicate user explicitly disabled sync
-    disabled_via_cli: bool = False
 
     @field_validator("interval_seconds", mode="before")
     @classmethod
@@ -64,15 +62,6 @@ class SyncConfig(BaseModel):
     @property
     def is_configured(self) -> bool:
         return (self.local is not None) or (self.remote is not None)
-
-    @model_validator(mode="after")
-    def _inject_default_local(self) -> SyncConfig:
-        # If sync exists but no backend configured, inject a default local backend
-        # unless the user explicitly disabled sync via CLI ("--no-sync").
-        if not self.is_configured and not getattr(self, "disabled_via_cli", False):
-            # provide a sensible default local backend for robustness
-            self.local = LocalSyncConfig()
-        return self
 
 
 class TaskMajorConfig(BaseModel):

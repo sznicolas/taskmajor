@@ -24,12 +24,12 @@ def _mock_tw(config: dict | None = None) -> MagicMock:
 
 
 class TestInit:
-    def test_stores_client_and_config(self):
+    def test_stores_client(self):
         tw = _mock_tw({"rc.timezone": "UTC"})
         svc = TaskConfigService(tw)
 
         assert svc._tw is tw
-        assert svc._config["rc.timezone"] == "UTC"
+        assert not hasattr(svc, "_config"), "config must not be cached at init"
 
 
 # ---------------------------------------------------------------------------
@@ -51,6 +51,15 @@ class TestGetTimezone:
         tz = svc.get_timezone()
         assert isinstance(tz, str)
         assert len(tz) > 0
+
+    def test_reflects_config_store_changes_after_init(self):
+        """get_timezone() must read live from config_store, not a snapshot."""
+        tw = _mock_tw({"rc.timezone": "UTC"})
+        svc = TaskConfigService(tw)
+
+        tw.config_store.config["rc.timezone"] = "Asia/Tokyo"
+
+        assert svc.get_timezone() == "Asia/Tokyo"
 
 
 # ---------------------------------------------------------------------------
@@ -157,6 +166,15 @@ class TestGetAllConfig:
         result = svc.get_all_config()
 
         assert result == {"rc.timezone": "UTC", "rc.editor": "vim"}
+
+    def test_reflects_config_store_changes_after_init(self):
+        """get_all_config() must read live from config_store, not a snapshot."""
+        tw = _mock_tw({"rc.timezone": "UTC"})
+        svc = TaskConfigService(tw)
+
+        tw.config_store.config["rc.timezone"] = "Europe/Paris"
+
+        assert svc.get_all_config()["rc.timezone"] == "Europe/Paris"
 
 
 # ---------------------------------------------------------------------------

@@ -57,7 +57,7 @@ Source: `taskmajor/mcp/tools/`
 ### Sync (optional — only registered when a sync backend is configured)
 | Tool | Purpose |
 |---|---|
-| `force_sync` | Force an immediate TaskWarrior synchronization |
+| `sync` | Trigger an immediate TaskWarrior synchronization |
 | `sync_status` | Return sync health: mode, last_sync, consecutive_failures, sync_configured |
 
 ---

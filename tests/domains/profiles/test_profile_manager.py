@@ -59,12 +59,6 @@ def make_config(profiles_root: Path, profile: str | None = None) -> TaskMajorCon
     return TaskMajorConfig(profiles_dir=str(profiles_root), profile=profile or "standard")
 
 
-def test_load_all_with_single_profile_via_config(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-
 def test_load_all_with_cli_profiles_override(tmp_path):
     profiles_root = tmp_path / "profiles"
     write_profile(
@@ -219,23 +213,11 @@ def test_check_conflicts_no_longer_checks_prompts(caplog):
     # No warning expected — prompt conflicts are no longer detected via manifest
 
 
-def test_resolve_profile_path_explicit_vs_profiles_dir(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-
 def test_resolve_profile_path_missing_directory_raises(tmp_path):
     manager = ProfileManager(make_config(tmp_path / "profiles"))
 
     with pytest.raises(FileNotFoundError):
         manager._resolve_profile_path("missing")
-
-
-def test_get_diagnostics_returns_expected_structure(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
 
 
 def test_extends_chain_loads_parents_first(tmp_path):
@@ -332,12 +314,6 @@ def test_extends_cycle_raises_profile_conflict_error(tmp_path):
 
     with pytest.raises(ProfileConflictError, match="Cycle"):
         manager.load_all()
-
-
-def test_load_all_sorts_by_priority(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
 
 
 def test_uda_type_conflict(tmp_path):

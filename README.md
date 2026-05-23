@@ -1,8 +1,8 @@
 # TaskMajor — Manage Tasks with Any AI Agent
 
 [![CI Tests](https://github.com/nschmeltz/taskmajor/workflows/CI/badge.svg)](https://github.com/nschmeltz/taskmajor/actions/workflows/ci.yml)
-[![Coverage Status](https://img.shields.io/badge/coverage-61%25-brightgreen)](docs/TESTING.md#coverage)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
+[![Coverage Status](https://img.shields.io/badge/coverage-90%25-brightgreen)](docs/TESTING.md#coverage)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blueviolet)](#mcp-model-context-protocol)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](#license)
 
@@ -26,7 +26,7 @@ Ready to transform your task management? Jump straight into the [Quick Start](#q
 
 ### Prerequisites
 
-- **Python 3.12+**
+- **Python 3.10+**
 - **uv** (recommended) or **pip**
 - **No external TaskWarrior binary required** — TaskMajor bundles the [TaskChampion](https://github.com/GothenburgBitFactory/taskchampion) engine via [`taskchampion3-py-dev`](https://pypi.org/project/taskchampion3-py-dev/) (PyO3/Rust). Install and go.
 

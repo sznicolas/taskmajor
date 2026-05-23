@@ -17,7 +17,6 @@ class TaskConfigService:
 
     def __init__(self, taskwarrior_client: TaskWarrior) -> None:
         self._tw = taskwarrior_client
-        self._config = taskwarrior_client.config_store.config
 
     # ------------------------------------------------------------------
     # Timezone
@@ -25,7 +24,7 @@ class TaskConfigService:
 
     def get_timezone(self) -> str:
         """Get the configured timezone (or system default if not set)."""
-        tz = self._config.get("rc.timezone")
+        tz = self._tw.config_store.config.get("rc.timezone")
         if tz:
             return tz
         # System default
@@ -108,7 +107,7 @@ class TaskConfigService:
 
     def get_all_config(self) -> dict[str, Any]:
         """Return entire configuration dictionary."""
-        return dict(self._config)
+        return dict(self._tw.config_store.config)
 
     def get_contexts(self) -> list[ContextDTO]:
         """Get all defined contexts with their filters."""

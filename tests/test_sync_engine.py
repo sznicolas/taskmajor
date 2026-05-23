@@ -274,16 +274,15 @@ class TestSyncConfiguredGuard:
 class TestSyncConfigModel:
     def test_defaults(self):
         cfg = SyncConfig()
-        # default behavior: inject a sensible local backend for robustness
-        assert cfg.is_configured is True
-        assert cfg.mode == "periodic"
+        assert cfg.is_configured is False
+        assert cfg.mode == "manual"
         assert cfg.interval_seconds == 300
         assert cfg.on_exit is True
 
     def test_taskmajorconfig_has_sync_field(self):
         cfg = TaskMajorConfig()
         assert isinstance(cfg.sync, SyncConfig)
-        assert cfg.sync.is_configured is True
+        assert cfg.sync.is_configured is False
 
     def test_sync_config_parsed_from_dict(self):
         cfg = SyncConfig.model_validate(

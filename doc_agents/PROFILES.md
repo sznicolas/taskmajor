@@ -70,7 +70,14 @@ resources:               # read-only views declared declaratively
         filter: "status:pending due.before:eod"
 
 prompts:
-  - daily_review         # references prompts/daily_review.md
+  # String entries are documentation-only — prompts are loaded automatically
+  # by scanning the profile's prompts/ directory for *.md files.
+  - daily_review
+
+  # Dict form: explicitly declares a prompt from a specific file path
+  # (overrides any same-named file from the filesystem scan).
+  # - name: code_review
+  #   file: prompts/code_review.md
 ```
 
 ## Skills

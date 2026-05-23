@@ -4,7 +4,7 @@ TaskMajor is a MCP server bridging AI agents to TaskWarrior. It exposes tools an
 
 ## Modules
 
-- **`bootstrap/`** — server factory (`create_mcp()`), entry point. Orchestrates initialization order: telemetry → FastMCP → TaskWarrior → **proxy** → **SyncEngine** (optional) → profiles → TaskService → resources → tools → start.
+- **`bootstrap/`** — server factory (`create_mcp()`), entry point. Orchestrates initialization order: telemetry → FastMCP → TaskWarrior → **proxy** → **SyncEngine** (optional) → profiles → TaskService → resources → tools → start. Sub-modules: `cli.py` (CLI argument parsing), `initializers.py` (resource creation: telemetry, proxy, sync engine).
 - **`domains/`** — business logic: `tasks/` (TaskService, filters, storage), `profiles/` (loading, composition), `taskwarrior/` (config wrapper), `observability/`, `agent/`, `sync/` (SyncEngine, SyncHealth).
 - **`mcp/`** — MCP layer: `tools/` (callable operations), `resources/` (read-only views), `prompts/`, `templates/`.
 - **`profiles/`** — built-in profile definitions (base, minimal, standard, productivity, project-mgmt).
@@ -22,7 +22,7 @@ This separation makes profile loading independently testable.
 - `ProfileManager` — resolves inheritance chain, accumulates instructions/prompts/resources
 - `TaskService` — all task business logic; used by tools and resource backends
 - `ResourceMapper` — maps resource URIs declared in manifests to TaskService methods
-- `SyncEngine` — periodic or manual TaskWarrior sync. Reads `SyncConfig` from `TaskMajorConfig.sync`. Only created when a sync backend is configured (local or remote). Calls `synchronize()` through the `TaskWarriorProxy` (thread-safe). Exposes `force_sync` and `sync_status` MCP tools.
+- `SyncEngine` — periodic or manual TaskWarrior sync. Reads `SyncConfig` from `TaskMajorConfig.sync`. Only created when a sync backend is configured (local or remote). Calls `synchronize()` through the `TaskWarriorProxy` (thread-safe). Exposes `sync` and `sync_status` MCP tools.
 
 ## SyncEngine
 
@@ -30,14 +30,14 @@ This separation makes profile loading independently testable.
 
 **Modes:**
 - `periodic` — `threading.Timer` fires every `interval_seconds` (first sync after one full interval, not at startup).
-- `manual` — no automatic timer; callers use `force_sync` tool explicitly.
+- `manual` — no automatic timer; callers use `sync` tool explicitly.
 
 **Lifecycle in `create_mcp()`:**
 1. Extract `cfg.sync` (a `SyncConfig` Pydantic model, top-level in `config.yaml`)
 2. If a sync backend is configured, create `SyncEngine(tw_proxy, cfg.sync)`
 3. Call `engine.start()`
 4. Register `atexit.register(engine.stop)` — triggers `on_exit` sync if configured
-5. Pass engine to `register_tools()` → `register_sync_tools()` adds `force_sync` / `sync_status`
+5. Pass engine to `register_tools()` → `register_sync_tools()` adds `sync` / `sync_status`
 
 ## See Also
 

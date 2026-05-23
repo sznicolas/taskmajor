@@ -87,7 +87,7 @@ class TestApplySyncConfig:
     def test_local_backend_writes_server_dir(self):
         proxy = self._make_proxy()
         sync_cfg = SyncConfig.model_validate(
-            {"local": {"server_dir": "/tmp/sync"}, "disabled_via_cli": False}
+            {"local": {"server_dir": "/tmp/sync"}}
         )
 
         _apply_sync_config(sync_cfg, proxy)
@@ -106,7 +106,6 @@ class TestApplySyncConfig:
                     "client_id": "abc-123",
                     "encryption_secret": "secret",
                 },
-                "disabled_via_cli": False,
             }
         )
 
@@ -119,7 +118,7 @@ class TestApplySyncConfig:
 
     def test_no_sync_writes_empty_map(self):
         proxy = self._make_proxy()
-        sync_cfg = SyncConfig.model_validate({"local": None, "remote": None, "disabled_via_cli": True})
+        sync_cfg = SyncConfig.model_validate({"local": None, "remote": None})
 
         _apply_sync_config(sync_cfg, proxy)
 
@@ -131,7 +130,6 @@ class TestApplySyncConfig:
         sync_cfg = SyncConfig.model_validate(
             {
                 "remote": {"origin": "https://sync.example.com"},
-                "disabled_via_cli": False,
             }
         )
 
@@ -153,7 +151,6 @@ class TestApplySyncConfig:
         sync_cfg = SyncConfig.model_validate(
             {
                 "remote": {"origin": "https://sync.example.com"},
-                "disabled_via_cli": False,
             }
         )
 
