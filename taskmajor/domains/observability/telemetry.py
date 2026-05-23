@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
 from collections.abc import Mapping
@@ -28,16 +29,27 @@ _configured = False
 def _build_console_formatter(log_format: str) -> logging.Formatter:
     """Return a log formatter appropriate for the chosen format."""
     if log_format == "json":
-        try:
-            from pythonjsonlogger.json import JsonFormatter  # type: ignore[import]
-
-            return JsonFormatter(
-                fmt="%(asctime)s %(levelname)s %(name)s %(message)s %(trace_id)s %(span_id)s",
-                rename_fields={"levelname": "level", "asctime": "timestamp"},
-            )
-        except ImportError:
-            logging.warning("python-json-logger not available; falling back to text format")
+        return _JsonFormatter()
     return logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+class _JsonFormatter(logging.Formatter):
+    """Minimal JSON log formatter using stdlib only."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        data: dict[str, object] = {
+            "timestamp": self.formatTime(record),
+            "level": record.levelname,
+            "name": record.name,
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            data["exc_info"] = self.formatException(record.exc_info)
+        if getattr(record, "trace_id", None):
+            data["trace_id"] = record.trace_id  # type: ignore[attr-defined]
+        if getattr(record, "span_id", None):
+            data["span_id"] = record.span_id  # type: ignore[attr-defined]
+        return json.dumps(data, default=str)
 
 
 class _SpanContextFilter(logging.Filter):
