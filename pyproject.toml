@@ -13,12 +13,16 @@ readme = "README.md"
 requires-python = ">=3.10,<3.14"
 dependencies = [
     "fastmcp>=3.0.0,<4.0.0",
-    "opentelemetry-sdk>=1.39.1,<2.0.0",
-    "opentelemetry-exporter-otlp-proto-grpc>=1.39.1,<2.0.0",
-    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
     "pydantic>=2.8,<3.0.0",
     "pytaskwarrior >=3.0.1, <4.0.0",
     "pyyaml>=6.0.2,<7.0.0",
+]
+
+[project.optional-dependencies]
+telemetry = [
+    "opentelemetry-sdk>=1.39.1,<2.0.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.39.1,<2.0.0",
+    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
 ]
 
 [dependency-groups]
@@ -29,7 +33,10 @@ dev = [
     "pytest-cov>=7.0.0,<8.0.0",
     "types-PyYAML>=6.0.0,<7.0.0",
     "hypothesis>=6.151.12,<7.0.0",
-    "ruamel-yaml>=0.19.1",
+    # OTel required for observability tests
+    "opentelemetry-sdk>=1.39.1,<2.0.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.39.1,<2.0.0",
+    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
 ]
 docs = [
     "mkdocs>=1.6.0",
@@ -40,6 +47,7 @@ docs = [
 ]
 writer = [
     "terminaltables3",
+    "ruamel-yaml>=0.19.1",  # preserves YAML comments in generate_profile_docs.py; falls back to pyyaml
 ]
 
 [project.scripts]

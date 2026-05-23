@@ -40,6 +40,14 @@ Ready to transform your task management? Jump straight into the [Quick Start](#q
    cd taskmajor
    uv sync
    ```
+
+   **Optional: OpenTelemetry / OTLP export**
+   Telemetry (traces, metrics, log export) is an optional extra. Install it only if you have an OTLP-compatible backend (Jaeger, Grafana, etc.):
+   ```bash
+   pip install taskmajor[telemetry]
+   # or
+   uv sync --extra telemetry
+   ```
 2. **(Optional) Configure**
    > **Important for TaskWarrior users:** If you already have a TaskWarrior database, you **must** edit `taskmajor/config/config.yaml` if you want to share your existing data directory.
    >

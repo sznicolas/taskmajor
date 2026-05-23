@@ -12,32 +12,42 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-from opentelemetry import metrics, trace
-from opentelemetry.trace import StatusCode
+try:
+    from opentelemetry import metrics, trace
+    from opentelemetry.trace import StatusCode
+
+    _OTEL_AVAILABLE = True
+except ImportError:
+    _OTEL_AVAILABLE = False
 
 __all__ = ["instrument_tool", "instrument_resource", "patch_mcp_instrumentation"]
 
-_tracer = trace.get_tracer("taskmajor")
-_meter = metrics.get_meter("taskmajor")
+if _OTEL_AVAILABLE:
+    _tracer = trace.get_tracer("taskmajor")
+    _meter = metrics.get_meter("taskmajor")
+    _call_counter = _meter.create_counter(
+        name="mcp.calls.total",
+        description="Total number of MCP tool/resource calls",
+        unit="1",
+    )
+    _latency_histogram = _meter.create_histogram(
+        name="mcp.call.duration",
+        description="Duration of MCP tool/resource calls",
+        unit="ms",
+    )
 
 _PATCHED_ATTR = "_taskmajor_instrumented"
-
-_call_counter = _meter.create_counter(
-    name="mcp.calls.total",
-    description="Total number of MCP tool/resource calls",
-    unit="1",
-)
-_latency_histogram = _meter.create_histogram(
-    name="mcp.call.duration",
-    description="Duration of MCP tool/resource calls",
-    unit="ms",
-)
 
 logger = logging.getLogger(__name__)
 
 
 def _wrap(fn: Callable, span_name: str, call_type: str, extra_attrs: dict[str, str]) -> Callable:
-    """Wrap *fn* with OTel span, metrics recording, and structured logging."""
+    """Wrap *fn* with OTel span, metrics recording, and structured logging.
+
+    Returns *fn* unchanged when OTel is not available.
+    """
+    if not _OTEL_AVAILABLE:
+        return fn
 
     base_attrs = {"mcp.call.type": call_type, **extra_attrs}
 
@@ -109,9 +119,14 @@ def patch_mcp_instrumentation(mcp: FastMCP) -> None:
     automatically instrumented. Idempotent — safe to call multiple times
     on the same instance.
 
+    No-op when OTel is not available (``taskmajor[telemetry]`` not installed).
+
     Should be called once in create_mcp() immediately after the FastMCP
     instance is created, before any tools or resources are registered.
     """
+    if not _OTEL_AVAILABLE:
+        return
+
     if getattr(mcp.tool, _PATCHED_ATTR, False):
         return  # already patched
 
@@ -141,3 +156,5 @@ def patch_mcp_instrumentation(mcp: FastMCP) -> None:
         return instrumented_decorator
 
     mcp.resource = patched_resource  # type: ignore[method-assign]
+
+

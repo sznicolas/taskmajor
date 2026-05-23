@@ -10,7 +10,13 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+try:
+    from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+
+    _HTTPX_INSTRUMENTATION_AVAILABLE = True
+except ImportError:
+    _HTTPX_INSTRUMENTATION_AVAILABLE = False
+
 from taskwarrior import TaskWarrior
 
 from taskmajor.domains.observability import configure_telemetry, patch_mcp_instrumentation
@@ -38,7 +44,8 @@ def setup_telemetry(cfg: TaskMajorConfig, mcp: FastMCP) -> None:
         logs_endpoint=cfg.otel_logs_endpoint or cfg.otel_exporter_endpoint,
         resource_attributes={"fastmcp.server.name": cfg.server_name},
     )
-    HTTPXClientInstrumentor().instrument()
+    if _HTTPX_INSTRUMENTATION_AVAILABLE:
+        HTTPXClientInstrumentor().instrument()
     patch_mcp_instrumentation(mcp)
 
     if cfg.taskdata:

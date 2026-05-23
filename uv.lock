@@ -2138,21 +2138,27 @@ version = "0.3.3rc1"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
-    { name = "opentelemetry-exporter-otlp-proto-grpc" },
-    { name = "opentelemetry-instrumentation-httpx" },
-    { name = "opentelemetry-sdk" },
     { name = "pydantic" },
     { name = "pytaskwarrior" },
     { name = "pyyaml" },
+]
+
+[package.optional-dependencies]
+telemetry = [
+    { name = "opentelemetry-exporter-otlp-proto-grpc" },
+    { name = "opentelemetry-instrumentation-httpx" },
+    { name = "opentelemetry-sdk" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "hypothesis" },
     { name = "mypy" },
+    { name = "opentelemetry-exporter-otlp-proto-grpc" },
+    { name = "opentelemetry-instrumentation-httpx" },
+    { name = "opentelemetry-sdk" },
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "ruamel-yaml" },
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
@@ -2164,27 +2170,31 @@ docs = [
     { name = "mkdocstrings", extra = ["python"] },
 ]
 writer = [
+    { name = "ruamel-yaml" },
     { name = "terminaltables3" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastmcp", specifier = ">=3.0.0,<4.0.0" },
-    { name = "opentelemetry-exporter-otlp-proto-grpc", specifier = ">=1.39.1,<2.0.0" },
-    { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.60b1,<1.0.0" },
-    { name = "opentelemetry-sdk", specifier = ">=1.39.1,<2.0.0" },
+    { name = "opentelemetry-exporter-otlp-proto-grpc", marker = "extra == 'telemetry'", specifier = ">=1.39.1,<2.0.0" },
+    { name = "opentelemetry-instrumentation-httpx", marker = "extra == 'telemetry'", specifier = ">=0.60b1,<1.0.0" },
+    { name = "opentelemetry-sdk", marker = "extra == 'telemetry'", specifier = ">=1.39.1,<2.0.0" },
     { name = "pydantic", specifier = ">=2.8,<3.0.0" },
     { name = "pytaskwarrior", specifier = ">=3.0.1,<4.0.0" },
     { name = "pyyaml", specifier = ">=6.0.2,<7.0.0" },
 ]
+provides-extras = ["telemetry"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "hypothesis", specifier = ">=6.151.12,<7.0.0" },
     { name = "mypy", specifier = ">=1.13.0,<2.0.0" },
+    { name = "opentelemetry-exporter-otlp-proto-grpc", specifier = ">=1.39.1,<2.0.0" },
+    { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.60b1,<1.0.0" },
+    { name = "opentelemetry-sdk", specifier = ">=1.39.1,<2.0.0" },
     { name = "pytest", specifier = ">=9.0.2,<10.0.0" },
     { name = "pytest-cov", specifier = ">=7.0.0,<8.0.0" },
-    { name = "ruamel-yaml", specifier = ">=0.19.1" },
     { name = "ruff", specifier = ">=0.15.8,<1.0.0" },
     { name = "types-pyyaml", specifier = ">=6.0.0,<7.0.0" },
 ]
@@ -2195,7 +2205,10 @@ docs = [
     { name = "mkdocs-mermaid2-plugin", specifier = ">=1.2.3" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=0.27.0" },
 ]
-writer = [{ name = "terminaltables3" }]
+writer = [
+    { name = "ruamel-yaml", specifier = ">=0.19.1" },
+    { name = "terminaltables3" },
+]
 
 [[package]]
 name = "terminaltables3"
