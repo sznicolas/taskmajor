@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **`MCPLoggingHandler`** (`taskmajor/domains/observability/mcp_logging_handler.py`): logging handler that forwards Python log records to the MCP client via `Context.log()` notifications. No-op outside an active MCP context; filters `fastmcp.*`/`mcp.*` loggers to prevent recursion.
+- **CLI verbosity flags**: `-v` (INFO), `-vv` (DEBUG), `-vvv` (NOTSET) — override `--log-level` and config. `-V`/`--version` prints the package version.
 - **`TaskWarriorProxy`** (`taskmajor/utils/taskwarrior_proxy.py`): thread-safe proxy that confines the `TaskWarrior` instance (and its PyO3 `Replica`) to a dedicated worker thread. All calls from FastMCP's `ThreadPoolExecutor` are routed through a `queue.Queue` + `concurrent.futures.Future`, eliminating the thread-affinity violation that caused crashes with `TaskChampionAdapter`.
   - `ProxyMetrics` — per-proxy counters for calls, errors, and wait/run timings.
   - `_ConfigStoreProxy` — explicit proxy for `config_store` operations (`config`, `set_value`, `delete_value`, `get_contexts`, `get_sync_config`), all routed through the worker thread.
@@ -58,6 +60,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - Potential silent failure where a top-level `enabled` flag indicated sync but no backend was configured: now a default local backend is injected when appropriate, or `--no-sync` can explicitly disable sync.
-### Removed
-- `taskmajor/utils/task_serializer.py` and its tests: the `TaskCommandSerializer` (threading lock on `run_task_command`) was a no-op for `TaskChampionAdapter` and is fully superseded by `TaskWarriorProxy`.
+- Fix: Resolve package-relative configuration paths (profiles_dir, extra_profiles_dir, taskdata, taskrc, agent_errors_path) to the installed package location so built-in profiles are discovered after pip install. (TaskMajorConfig.load)
+- Fix: Prevent logs written to stdout from corrupting the stdio transport stream. Ensure server log output does not interfere with MCP stdio transport messages.
+- Fix: `start_task` and `stop_task` now call `refresh_task_from_taskwarrior` after the TaskWarrior action so the local storage reflects the updated task state (including `start` timestamp).
+- Fix: `serialize_task` now always includes `entry` and `modified` (ISO string or `null`) for all task responses — not only for `get_task`. Field `recur` is included when set.
+- Fix: `priority` is now always a string (`"H"`, `"M"`, `"L"`, or `""`) — never `null` — in serialized task responses. **Breaking change**: clients that test `priority == null` must be updated to test `priority == ""`.
+- Fix: `udas` dict in serialized tasks no longer contains a duplicate `tags` key; `tags` is already exposed as a top-level field.
 

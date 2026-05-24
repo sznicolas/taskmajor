@@ -105,7 +105,14 @@ class TestMCPLoggingHandlerWithContext:
         mock_ctx.log = AsyncMock()
         mock_loop = MagicMock()
         captured_tasks: list = []
-        mock_loop.create_task.side_effect = captured_tasks.append
+
+        def _capture(coro):
+            captured_tasks.append(coro)
+            # Close the coroutine immediately to prevent "never awaited" ResourceWarning.
+            if hasattr(coro, "close"):
+                coro.close()
+
+        mock_loop.create_task.side_effect = _capture
 
         with (
             patch(

@@ -134,18 +134,6 @@ def register_task_tools(
                 return fail(f"Task {task_id} not found", TASK_NOT_FOUND)
 
             serialized = task_service.serialize_task(task)
-
-            entry = getattr(task, "entry", None)
-            modified = getattr(task, "modified", None)
-            if entry is not None and hasattr(entry, "isoformat"):
-                serialized["entry"] = entry.isoformat()
-            else:
-                serialized["entry"] = None
-            if modified is not None and hasattr(modified, "isoformat"):
-                serialized["modified"] = modified.isoformat()
-            else:
-                serialized["modified"] = None
-
             return ok(serialized)
 
     if _allowed("done_task"):

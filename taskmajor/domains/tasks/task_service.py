@@ -240,6 +240,7 @@ class TaskService:
                 self.storage.store_task(task_id, fetched_task)
 
             self.taskwarrior_client.start_task(task_id)
+            self.refresh_task_from_taskwarrior(task_id)
             return True
 
         except Exception:
@@ -266,6 +267,7 @@ class TaskService:
                 self.storage.store_task(task_id, fetched_task)
 
             self.taskwarrior_client.stop_task(task_id)
+            self.refresh_task_from_taskwarrior(task_id)
             return True
 
         except Exception:
@@ -589,22 +591,26 @@ class TaskService:
     def serialize_task(self, task: TaskOutputDTO) -> dict[str, Any]:
         """Serialize a TaskWarrior task to the canonical MCP task shape.
 
-        Always includes: uuid, description, project, priority, tags, due, status, depends.
-        Includes annotations and udas if present.
+        Always includes: uuid, description, project, priority, tags, due, status, depends,
+        entry, modified. Includes recur, annotations, and udas if present.
         """
         base: dict[str, Any] = {
             "uuid": str(task.uuid),
             "description": task.description,
             "project": task.project,
-            "priority": task.priority,
+            "priority": task.priority or "",
             "tags": list(task.tags or []),
             "due": serialize_datetime(task.due),
             "status": task.status,
-            # critical fields
             "depends": list(getattr(task, "depends", []) or []),
+            "entry": serialize_datetime(getattr(task, "entry", None)),
+            "modified": serialize_datetime(getattr(task, "modified", None)),
         }
 
-        # Conditionally include annotations to avoid noise
+        recur = getattr(task, "recur", None)
+        if recur is not None:
+            base["recur"] = recur
+
         annotations = getattr(task, "annotations", []) or []
         if annotations:
             base["annotations"] = [
@@ -616,10 +622,10 @@ class TaskService:
                 for a in annotations
             ]
 
-        # Conditionally include udas
-        udas = getattr(task, "udas", {}) or {}
+        udas = dict(getattr(task, "udas", {}) or {})
+        udas.pop("tags", None)  # avoid duplicating top-level tags
         if udas:
-            base["udas"] = dict(udas)
+            base["udas"] = udas
 
         return base
 

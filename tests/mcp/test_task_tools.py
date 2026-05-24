@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 from fastmcp import FastMCP
@@ -161,57 +160,26 @@ class TestNextTaskTool:
 
 
 class TestGetTaskTool:
-    def test_task_found_with_datetime_entry_and_modified(self):
+    def test_task_found_returns_serialize_task_output(self):
+        """get_task calls serialize_task and returns its output unchanged."""
         mcp = _make_mcp()
         svc = _mock_service()
         task = MagicMock()
-        task.entry = datetime(2026, 1, 1, 10, 0, 0, tzinfo=UTC)
-        task.modified = datetime(2026, 1, 2, 12, 0, 0, tzinfo=UTC)
         svc.taskwarrior_client.get_task.return_value = task
-        svc.serialize_task.return_value = {"uuid": "abc", "description": "test"}
+        svc.serialize_task.return_value = {
+            "uuid": "abc",
+            "description": "test",
+            "entry": "2026-01-01T10:00:00+00:00",
+            "modified": "2026-01-02T12:00:00+00:00",
+        }
         register_task_tools(mcp, svc)
 
         fn = _run(_get_fn(mcp, "get_task"))
         result = fn(task_id="abc")
 
         assert result["success"] is True
-        assert result["data"]["entry"] == task.entry.isoformat()
-        assert result["data"]["modified"] == task.modified.isoformat()
-
-    def test_task_found_with_none_entry_and_modified(self):
-        mcp = _make_mcp()
-        svc = _mock_service()
-        task = MagicMock()
-        task.entry = None
-        task.modified = None
-        svc.taskwarrior_client.get_task.return_value = task
-        svc.serialize_task.return_value = {"uuid": "abc"}
-        register_task_tools(mcp, svc)
-
-        fn = _run(_get_fn(mcp, "get_task"))
-        result = fn(task_id="abc")
-
-        assert result["success"] is True
-        assert result["data"]["entry"] is None
-        assert result["data"]["modified"] is None
-
-    def test_task_found_with_non_datetime_entry_sets_none(self):
-        """entry/modified present but lacking isoformat → serialized as None."""
-        mcp = _make_mcp()
-        svc = _mock_service()
-        task = MagicMock()
-        task.entry = 12345  # int — no isoformat
-        task.modified = "2026-01-01"  # str — no isoformat
-        svc.taskwarrior_client.get_task.return_value = task
-        svc.serialize_task.return_value = {"uuid": "abc"}
-        register_task_tools(mcp, svc)
-
-        fn = _run(_get_fn(mcp, "get_task"))
-        result = fn(task_id="abc")
-
-        assert result["success"] is True
-        assert result["data"]["entry"] is None
-        assert result["data"]["modified"] is None
+        svc.serialize_task.assert_called_once_with(task)
+        assert result["data"] == svc.serialize_task.return_value
 
     def test_task_not_found_returns_task_not_found_error(self):
         mcp = _make_mcp()

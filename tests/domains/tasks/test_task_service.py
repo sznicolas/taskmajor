@@ -144,11 +144,13 @@ def test_query_tasks_returns_canonical_shape():
             "uuid": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
             "description": "Inbox task",
             "project": "Inbox",
-            "priority": None,
+            "priority": "",
             "tags": [],
             "due": (now + timedelta(hours=2)).isoformat(),
             "status": "pending",
             "depends": [],
+            "entry": None,
+            "modified": None,
         }
     ]
 
@@ -578,3 +580,133 @@ def test_query_objects_uses_inmemory_for_iso(monkeypatch):
 
     assert called["raw"] is False
     assert called["load"] is True
+
+
+# ---------------------------------------------------------------------------
+# serialize_task
+# ---------------------------------------------------------------------------
+
+
+def _task_with_extras(
+    description: str,
+    *,
+    task_uuid: str = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    priority: str | None = None,
+    entry: datetime | None = None,
+    modified: datetime | None = None,
+    recur: str | None = None,
+    udas: dict | None = None,
+    tags: list[str] | None = None,
+) -> Any:
+    payload: dict[str, Any] = {
+        "id": 1,
+        "uuid": uuid.UUID(task_uuid),
+        "description": description,
+        "status": "pending",
+        "project": None,
+        "priority": priority,
+        "tags": tags or [],
+        "udas": udas or {},
+    }
+    if entry is not None:
+        payload["entry"] = entry
+    if modified is not None:
+        payload["modified"] = modified
+    if recur is not None:
+        payload["recur"] = recur
+    return TaskOutputDTO(**cast(Any, payload))
+
+
+def test_serialize_task_priority_none_becomes_empty_string():
+    svc = TaskService(Mock())
+    task = _task_with_extras("Task", priority=None)
+    assert svc.serialize_task(task)["priority"] == ""
+
+
+def test_serialize_task_priority_preserved():
+    svc = TaskService(Mock())
+    for p in ("H", "M", "L"):
+        assert svc.serialize_task(_task_with_extras("Task", priority=p))["priority"] == p
+
+
+def test_serialize_task_entry_and_modified():
+    svc = TaskService(Mock())
+    entry = datetime(2026, 1, 1, 10, 0, 0, tzinfo=UTC)
+    modified = datetime(2026, 1, 2, 12, 0, 0, tzinfo=UTC)
+    result = svc.serialize_task(_task_with_extras("Task", entry=entry, modified=modified))
+    assert result["entry"] == entry.isoformat()
+    assert result["modified"] == modified.isoformat()
+
+
+def test_serialize_task_entry_modified_none_when_absent():
+    svc = TaskService(Mock())
+    result = svc.serialize_task(_task_with_extras("Task"))
+    assert result["entry"] is None
+    assert result["modified"] is None
+
+
+def test_serialize_task_recur_included():
+    svc = TaskService(Mock())
+    result = svc.serialize_task(_task_with_extras("Task", recur="weekly"))
+    assert result["recur"] == "weekly"
+
+
+def test_serialize_task_recur_absent_when_none():
+    svc = TaskService(Mock())
+    result = svc.serialize_task(_task_with_extras("Task"))
+    assert "recur" not in result
+
+
+def test_serialize_task_udas_tags_filtered():
+    svc = TaskService(Mock())
+    result = svc.serialize_task(
+        _task_with_extras("Task", tags=["+work"], udas={"tags": ["+work"], "owner": "alice"})
+    )
+    assert result["tags"] == ["+work"]
+    assert "tags" not in result.get("udas", {})
+    assert result["udas"] == {"owner": "alice"}
+
+
+def test_serialize_task_udas_tags_only_omits_udas():
+    """If tags is the only UDA key, udas should be absent from result."""
+    svc = TaskService(Mock())
+    result = svc.serialize_task(_task_with_extras("Task", udas={"tags": ["+x"]}))
+    assert "udas" not in result
+
+
+# ---------------------------------------------------------------------------
+# start_task / stop_task refresh storage
+# ---------------------------------------------------------------------------
+
+
+def test_start_task_refreshes_storage():
+    tw = Mock()
+    refreshed = _task("Active", task_uuid="12345678-1234-1234-1234-123456789012")
+    tw.get_task.return_value = refreshed
+
+    service = TaskService(tw)
+    service.storage.get_task = Mock(return_value=refreshed)
+    service.storage.refresh_task = Mock()
+
+    result = service.start_task("12345678-1234-1234-1234-123456789012")
+
+    assert result is True
+    tw.start_task.assert_called_once_with("12345678-1234-1234-1234-123456789012")
+    tw.get_task.assert_called_with("12345678-1234-1234-1234-123456789012")
+    service.storage.refresh_task.assert_called_once()
+
+
+def test_stop_task_refreshes_storage():
+    tw = Mock()
+    task = _task("Active", task_uuid="12345678-1234-1234-1234-123456789012")
+    tw.get_task.return_value = task
+
+    service = TaskService(tw)
+    service.storage.get_task = Mock(return_value=task)
+    service.storage.refresh_task = Mock()
+
+    result = service.stop_task("12345678-1234-1234-1234-123456789012")
+
+    assert result is True
+    tw.stop_task.assert_called_once_with("12345678-1234-1234-1234-123456789012")
+    service.storage.refresh_task.assert_called_once()
