@@ -74,7 +74,7 @@ uv run -m taskmajor.bootstrap.server --sync-mode manual --sync-local-dir ~/.my_s
 uv run -m taskmajor.bootstrap.server --sync-interval 60
 ```
 
-See [Agent Configuration](../developer/agent-integrations.md) for the full CLI reference.
+For MCP configuration, consult your agent's documentation.
 
 ## Docker
 

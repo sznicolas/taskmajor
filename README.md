@@ -1,4 +1,4 @@
-# TaskMajor — Manage Tasks with Any AI Agent
+# TaskMajor — Tailored MCP Workflows for AI Agents
 
 [![CI Tests](https://github.com/nschmeltz/taskmajor/workflows/CI/badge.svg)](https://github.com/nschmeltz/taskmajor/actions/workflows/ci.yml)
 [![Coverage Status](https://img.shields.io/badge/coverage-90%25-brightgreen)](docs/TESTING.md#coverage)
@@ -6,9 +6,10 @@
 [![MCP](https://img.shields.io/badge/MCP-compatible-blueviolet)](#mcp-model-context-protocol)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](#license)
 
-> **TaskMajor MCP. Coordinate your tasks. Execute with precision.**
+> **Your tasks. Your method. Your agents.**
 
 TaskMajor connects your AI assistants to your task management—organized your way, hosted on your terms.
+
 
 Ask your assistant:
 ```
@@ -18,7 +19,9 @@ Ask your assistant:
 "Show me the roadmap for Project X"
 ```
 
-Behind this sits [**TaskWarrior**](https://taskwarrior.org)—a remarkably flexible, battle-tested task engine. It runs locally, stores plain text, and bends to almost any organizational style. TaskMajor builds on that foundation and adds its own layer of adaptability: the **profile system**. Each profile defines a unique contract of exposed tools, views, and behaviors—turning TaskMajor into anything from a simple to-do list to a full GTD system or a multi-agent coordination hub. Explore the [built-in profiles](docs/user-guides/profiles/reference/README.md) or learn how to compose and extend them in the [profile documentation](docs/user-guides/profiles/profile-system.md).
+## Why TaskMajor?
+TaskWarrior is powerful but CLI-only. TaskMajor gives AI agents native access to its engine, and the profile system lets you shape the interaction model to match your methodology rather than the other way around.
+Behind this sits [**TaskWarrior**](https://taskwarrior.org)—a remarkably flexible, battle-tested task engine. It runs locally, stores plain text, and bends to almost any organizational style. TaskMajor builds on that foundation and adds its own layer of adaptability: the **profile system**. Each profile defines a unique contract of exposed tools, views, and behaviors—turning TaskMajor into anything from a simple to-do list to a full GTD system or a multi-agent coordination hub. Explore the [built-in profiles](docs/user-guides/profiles/README.md) or learn how to compose and extend them in the [profile documentation](docs/user-guides/profiles/profile-system.md).
 
 Ready to transform your task management? Jump straight into the [Quick Start](#quick-start) to get running in minutes.
 
@@ -29,9 +32,9 @@ pip install taskmajor
 taskmajor
 ```
 
-The server starts at `http://localhost:8888`. Point your AI agent at it — see **[Agent Configuration](docs/developer/agent-integrations.md)** for copy-paste snippets for Claude, Copilot, Cursor, and others.
+The server starts at `http://localhost:8888`. Point your AI agent at it.
 
-> **That's it.** TaskMajor bundles its own TaskWarrior engine — no binary to install.
+> **That's it.** TaskMajor bundles an embedded TaskWarrior engine (no external TaskWarrior binary required).
 
 ---
 
@@ -39,7 +42,7 @@ The server starts at `http://localhost:8888`. Point your AI agent at it — see 
 
 - 📦 **[Installation options](docs/getting-started/index.md)** — uv, Docker, from source
 - ⚙️ **[Configuration & CLI](docs/CLI_USAGE.md)** — workspace dir (`-c`), config file, all flags
-- 🎭 **[Profiles](docs/user-guides/profiles/profile-system.md)** — GTD, project management, or your own workflow
+- 🎭 **[Profiles](docs/user-guides/profiles/README.md)** — GTD, project management, or your own workflow
 
   ```bash
   taskmajor --profile standard      # default: task CRUD + agenda
@@ -52,12 +55,12 @@ The server starts at `http://localhost:8888`. Point your AI agent at it — see 
 
 | Section | For |
 |---------|-----|
-| **[Agent Configuration](docs/developer/agent-integrations.md)** | Copilot, Claude Code, Cursor, Hermes |
+| Agent configuration | Consult your agent's MCP documentation |
 | **[Getting Started](docs/getting-started/index.md)** | DevOps / Deployment |
 | **[API Reference](docs/api-reference/index.md)** | Developers / Integrators |
 | **[Architecture](docs/developer/architecture.md)** | System design and concepts |
 | **[Configuration](docs/getting-started/configuration.md)** | Environment variables and setup |
-| **[Profiles](docs/user-guides/profiles/profile-system.md)** | Workflow methodologies & custom profiles |
+| **[Profiles](docs/user-guides/profiles/README.md)** | Workflow methodologies & custom profiles |
 | **[Docker: Custom Profiles](docs/deployment/docker-custom-profile.md)** | Mount profiles without overwriting built-ins |
 | **[Troubleshooting](https://github.com/nschmeltz/taskmajor/issues)** | Common issues and solutions |
 | **[Contributing](docs/developer/contributing.md)** | Add a new agent integration |

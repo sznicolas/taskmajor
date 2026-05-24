@@ -52,7 +52,6 @@ nav:
       - Branch Protection: developer/branch-protection.md
       - CI/CD Infrastructure: developer/ci-cd-infrastructure.md
       - Contributing: developer/contributing.md
-      - Adding Agent Integrations: developer/agent-integrations.md
       - Profile Composition: developer/profile-composition.md
       - MCP Components: developer/mcp-components.md
       - Testing: developer/testing.md

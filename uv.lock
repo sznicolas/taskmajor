@@ -2134,7 +2134,7 @@ wheels = [
 
 [[package]]
 name = "taskmajor"
-version = "0.3.3rc1"
+version = "0.3.3"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },

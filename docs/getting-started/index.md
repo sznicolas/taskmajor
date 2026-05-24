@@ -63,4 +63,4 @@ uv run taskmajor
 
 - [Configuration & CLI](../CLI_USAGE.md) — workspace dir, config file, all flags
 - [Profiles](../user-guides/profiles/profile-system.md) — customize what your agent can do
-- [Agent Configuration](../developer/agent-integrations.md) — connect Claude, Copilot, Cursor, …
+- Agent configuration — consult your agent's documentation
