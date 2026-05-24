@@ -12,6 +12,7 @@ from taskmajor.bootstrap.cli import (
     merge_sync_cli_overrides,
     parse_profile_args,
     parse_server_args,
+    verbosity_to_log_level,
 )
 from taskmajor.domains.taskwarrior.config import LocalSyncConfig, RemoteSyncConfig, SyncConfig
 
@@ -133,11 +134,49 @@ class TestParseServerArgs:
         assert args.taskrc is None
         assert args.transport is None
         assert args.sync_enabled is None
+        assert args.verbosity == 0
 
     def test_unknown_args_are_ignored(self, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["taskmajor", "--totally-unknown", "value"])
         args = parse_server_args()  # must not raise
         assert args.taskrc is None
+
+    def test_single_v_flag(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-v"])
+        args = parse_server_args()
+        assert args.verbosity == 1
+
+    def test_double_v_flag(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-vv"])
+        args = parse_server_args()
+        assert args.verbosity == 2
+
+    def test_triple_v_flag(self, monkeypatch):
+        monkeypatch.setattr(sys, "argv", ["taskmajor", "-vvv"])
+        args = parse_server_args()
+        assert args.verbosity == 3
+
+
+# ---------------------------------------------------------------------------
+# verbosity_to_log_level
+# ---------------------------------------------------------------------------
+
+
+class TestVerbosityToLogLevel:
+    def test_zero_returns_none(self):
+        assert verbosity_to_log_level(0) is None
+
+    def test_one_returns_info(self):
+        assert verbosity_to_log_level(1) == "INFO"
+
+    def test_two_returns_debug(self):
+        assert verbosity_to_log_level(2) == "DEBUG"
+
+    def test_three_returns_notset(self):
+        assert verbosity_to_log_level(3) == "NOTSET"
+
+    def test_above_max_clamped(self):
+        assert verbosity_to_log_level(99) == "NOTSET"
 
 
 # ---------------------------------------------------------------------------

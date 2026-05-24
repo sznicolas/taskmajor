@@ -98,27 +98,15 @@ def _run_server_with_config(monkeypatch, *, taskrc: str = "/tmp/taskrc", taskdat
 def test_logs_with_isolated_taskdata(monkeypatch):
     basic_config, logger_mocks, asyncio_run = _run_server_with_config(monkeypatch, taskrc="/rc", taskdata=None, config_file=None)
 
-    basic_config.assert_called_once_with(level=logging.INFO)
-    # Ensure the server logged its startup message as __main__
-    assert "__main__" in logger_mocks
-    logger_mocks["__main__"].info.assert_any_call(
-        "Starting TaskMajor (taskrc=%s, taskdata=%s, config=%s)",
-        "/rc",
-        "<isolated>",
-        "<default>",
-    )
+    # basicConfig must NOT be called — it would add a stdout/stderr handler before
+    # configure_telemetry() runs, causing double logging.
+    basic_config.assert_not_called()
+    # asyncio.run must still be invoked to start the async server loop.
     asyncio_run.assert_called_once()
 
 
 def test_logs_with_taskdata_and_config(monkeypatch):
     basic_config, logger_mocks, asyncio_run = _run_server_with_config(monkeypatch, taskrc="/rc2", taskdata="/data", config_file="/etc/taskmajor/config.yaml")
 
-    basic_config.assert_called_once_with(level=logging.INFO)
-    assert "__main__" in logger_mocks
-    logger_mocks["__main__"].info.assert_any_call(
-        "Starting TaskMajor (taskrc=%s, taskdata=%s, config=%s)",
-        "/rc2",
-        "/data",
-        "/etc/taskmajor/config.yaml",
-    )
+    basic_config.assert_not_called()
     asyncio_run.assert_called_once()

@@ -41,6 +41,17 @@ This separation makes profile loading independently testable.
 4. Register `atexit.register(engine.stop)` — triggers `on_exit` sync if configured
 5. Pass engine to `register_tools()` → `register_sync_tools()` adds `sync` / `sync_status`
 
+## Logging Architecture
+
+TaskMajor uses Python's standard `logging` module. Two handlers are attached to the root logger by `configure_telemetry()` (called in `setup_telemetry()` during `create_mcp()`):
+
+1. **`logging.StreamHandler(sys.stderr)`** — console output, always active.  
+   **Must be `sys.stderr`, never `sys.stdout`.** In `stdio` MCP transport mode, `stdout` is the JSON-RPC protocol channel; any non-protocol byte written there corrupts the MCP stream and makes the server fail.
+
+2. **`MCPLoggingHandler`** (`domains/observability/mcp_logging_handler.py`) — bridges Python log records to MCP `notifications/message` (via `Context.log()`), forwarding them to the connected client through the protocol. It is silently inactive outside an active tool/resource context to avoid infinite recursion and spurious errors. Records from `fastmcp.*` and `mcp.*` namespaces are filtered out.
+
+`bootstrap/server.py::cli()` sets the root logger level **before** `configure_telemetry()` runs but must **not** call `logging.basicConfig()` — that would add a redundant handler causing double log output.
+
 ## See Also
 
 - `→ doc_agents/PROFILES.md` — profile system detail
