@@ -59,9 +59,15 @@ def make_config(profiles_root: Path, profile: str | None = None) -> TaskMajorCon
     return TaskMajorConfig(profiles_dir=str(profiles_root), profile=profile or "standard")
 
 
-def test_load_all_with_single_profile_via_config(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
+def make_config_with_extra(
+    profiles_root: Path,
+    extra_profiles_dir: Path,
+    profile: str | None = None,
+) -> TaskMajorConfig:
+    return TaskMajorConfig(
+        profiles_dir=str(profiles_root),
+        extra_profiles_dir=str(extra_profiles_dir),
+        profile=profile or "standard",
     )
 
 
@@ -219,23 +225,11 @@ def test_check_conflicts_no_longer_checks_prompts(caplog):
     # No warning expected — prompt conflicts are no longer detected via manifest
 
 
-def test_resolve_profile_path_explicit_vs_profiles_dir(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-
 def test_resolve_profile_path_missing_directory_raises(tmp_path):
     manager = ProfileManager(make_config(tmp_path / "profiles"))
 
     with pytest.raises(FileNotFoundError):
         manager._resolve_profile_path("missing")
-
-
-def test_get_diagnostics_returns_expected_structure(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
 
 
 def test_extends_chain_loads_parents_first(tmp_path):
@@ -332,12 +326,6 @@ def test_extends_cycle_raises_profile_conflict_error(tmp_path):
 
     with pytest.raises(ProfileConflictError, match="Cycle"):
         manager.load_all()
-
-
-def test_load_all_sorts_by_priority(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
 
 
 def test_uda_type_conflict(tmp_path):
@@ -457,3 +445,71 @@ def test_base_profile_loads():
 
     resource_uris = {r["uri"] for r in manifest.resources}
     assert "taskmajor://tasks/pending" in resource_uris
+
+
+# ---------------------------------------------------------------------------
+# extra_profiles_dir (tier 2) resolution
+# ---------------------------------------------------------------------------
+
+
+def test_extra_profiles_dir_resolves_by_name(tmp_path):
+    """A profile in extra_profiles_dir is found by name (tier 2), before built-ins."""
+    extra_dir = tmp_path / "extra"
+    builtin_dir = tmp_path / "builtin"
+
+    write_profile(extra_dir / "myprofile", name="myprofile", instructions="# Extra tier")
+    write_profile(builtin_dir / "standard", name="standard")
+
+    cfg = make_config_with_extra(builtin_dir, extra_dir, profile="myprofile")
+    manager = ProfileManager(cfg)
+    manager.set_task_service(DummyTaskService())
+    loaded = manager.load_all()
+
+    assert [m.name for m in loaded] == ["myprofile"]
+    assert manager.get_instructions() == "# Extra tier"
+
+
+def test_extra_profiles_dir_does_not_shadow_extends_chain(tmp_path):
+    """A profile in extra_profiles_dir can extend a built-in via the inheritance chain."""
+    extra_dir = tmp_path / "extra"
+    builtin_dir = tmp_path / "builtin"
+
+    # The parent "base" lives in built-in dir
+    write_profile(builtin_dir / "base", name="base", instructions="# Base")
+    # The custom profile in extra_dir extends "base"
+    custom = extra_dir / "custom"
+    custom.mkdir(parents=True)
+    import yaml as _yaml
+    manifest = {"name": "custom", "version": "1.0.0", "extends": ["base"], "resources": []}
+    (custom / "manifest.yaml").write_text(_yaml.safe_dump(manifest), encoding="utf-8")
+    (custom / "instructions").mkdir()
+    (custom / "prompts").mkdir()
+
+    cfg = make_config_with_extra(builtin_dir, extra_dir, profile="custom")
+    manager = ProfileManager(cfg)
+    manager.set_task_service(DummyTaskService())
+    loaded = manager.load_all()
+
+    assert [m.name for m in loaded] == ["base", "custom"]
+    assert "# Base" in (manager.get_instructions() or "")
+
+
+def test_extra_profiles_dir_has_priority_over_user_config_dir(tmp_path, monkeypatch):
+    """extra_profiles_dir (tier 2) wins over ~/.config/taskmajor/profiles/ (tier 3)."""
+    extra_dir = tmp_path / "extra"
+    user_dir = tmp_path / "user_home" / ".config" / "taskmajor" / "profiles"
+    builtin_dir = tmp_path / "builtin"
+
+    write_profile(extra_dir / "contested", name="from-extra", instructions="# Extra")
+    write_profile(user_dir / "contested", name="from-user")
+    write_profile(builtin_dir / "standard", name="standard")
+
+    # Monkeypatch Path.home() so user_dir is used as ~/.config/...
+    monkeypatch.setattr(Path, "home", staticmethod(lambda: tmp_path / "user_home"))
+
+    cfg = make_config_with_extra(builtin_dir, extra_dir, profile="contested")
+    manager = ProfileManager(cfg)
+    manager.set_task_service(DummyTaskService())
+    loaded = manager.load_all()
+
+    assert loaded[0].name == "from-extra"

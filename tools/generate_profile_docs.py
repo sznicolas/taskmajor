@@ -121,7 +121,36 @@ def build_children_map(edges: set[tuple[str, str]]) -> dict[str, list[str]]:
     return children
 
 
-def write_index_md(outdir: Path, profiles: list[str], chains: dict[str, list[str]]) -> None:
+def _first_sentence(text: str) -> str:
+    """Extract the first sentence from a description string."""
+    if not text:
+        return ""
+    text = text.strip().replace("\n", " ")
+    for sep in (".", "!", "?"):
+        idx = text.find(sep)
+        if idx != -1:
+            return text[: idx + 1].strip()
+    return text.strip()
+
+
+def write_index_md(
+    outdir: Path,
+    profiles: list[str],
+    chains: dict[str, list[str]],
+    profile_meta: dict[str, dict] | None = None,
+) -> None:
+    """Generate the profiles index README.md.
+
+    Args:
+        outdir: Output directory.
+        profiles: Ordered list of profile names.
+        chains: Mapping profile_name -> list of names in the resolved chain.
+        profile_meta: Optional per-profile metadata dict with keys:
+            ``description`` (str), ``tools_count`` (int), ``udas_count`` (int).
+    """
+    if profile_meta is None:
+        profile_meta = {}
+
     edges = build_edges_from_chains(chains)
     children = build_children_map(edges)
 
@@ -144,6 +173,33 @@ def write_index_md(outdir: Path, profiles: list[str], chains: dict[str, list[str
         mermaid_lines.append(f"  {node_id(a)}[{a}] --> {node_id(b)}[{b}]")
     mermaid_lines.append("```")
 
+    # Build profile table rows (leaf profiles first, then any extras)
+    # Order: non-root profiles (leaves) sorted by depth desc, then roots
+    def depth(name: str) -> int:
+        if not parents.get(name):
+            return 0
+        return 1 + max(depth(p) for p in parents[name])
+
+    ordered = sorted(profiles, key=lambda n: -depth(n))
+
+    table_header = "| Profile | Command | Description | Tools | User Attributes |"
+    table_sep = "|---|---|---|---|---|"
+    table_rows: list[str] = [table_header, table_sep]
+    for name in ordered:
+        meta = profile_meta.get(name, {})
+        desc = _first_sentence(meta.get("description", ""))
+        tools_count = meta.get("tools_count", "")
+        udas_count = meta.get("udas_count", "")
+        link = f"[→]({name}/README.md)"
+        table_rows.append(
+            f"| **[{name}]({name}/README.md)** "
+            f"| `taskmajor --profile {name}` "
+            f"| {desc} "
+            f"| {tools_count} "
+            f"| {udas_count} "
+            f"| {link} |"
+        )
+
     def render_node(name: str, seen: set[str], level: int = 0) -> list[str]:
         if name in seen:
             return ["  " * level + f"- [{name}]({name}/README.md)"]
@@ -157,29 +213,42 @@ def write_index_md(outdir: Path, profiles: list[str], chains: dict[str, list[str
     seen: set[str] = set()
     for r in roots:
         list_lines.extend(render_node(r, seen))
-
     for n in sorted(nodes):
         if n not in seen:
             list_lines.extend(render_node(n, seen))
 
     header = (
         "<!-- AUTO-GENERATED - Do not edit manually -->\n\n"
-        "> **AUTO-GENERATED - Do not edit manually**\n\n"
-        "Regenerate: `python tools/generate_profile_docs.py`\n\n---\n\n"
+        "> **AUTO-GENERATED** — Regenerate: `python tools/generate_profile_docs.py`\n\n---\n\n"
     )
 
     body_lines: list[str] = [
         header,
-        "# Profiles index",
+        "# Profiles",
         "",
-        "This page shows profile inheritance and links to individual profile pages.",
+        "Profiles define what your agent can do: which tools it can call, what views it has",
+        "access to, and how it should behave. Pick a built-in profile to get started, or",
+        "[compose your own](../profile-system.md).",
         "",
-        "## Graph",
+        "## Built-in profiles",
         "",
     ]
+    body_lines.extend(table_rows)
+    body_lines.append("")
+    body_lines.append("## Inheritance")
+    body_lines.append("")
     body_lines.extend(mermaid_lines)
     body_lines.append("")
-    body_lines.append("## Profiles")
+    body_lines.append("## Create your own")
+    body_lines.append("")
+    body_lines.append(
+        "Point `-c` at a workspace directory containing a `profiles/` subfolder. "
+        "Each profile extends a built-in — no files to copy."
+    )
+    body_lines.append("")
+    body_lines.append("→ [Custom profiles guide](../profile-system.md)")
+    body_lines.append("")
+    body_lines.append("## Full reference")
     body_lines.append("")
     body_lines.extend(list_lines)
 
@@ -425,7 +494,21 @@ def main(argv: list[str] | None = None) -> int:
             dest = outdir / profile / rel_path
             atomic_write(dest, content)
 
-    write_index_md(outdir, profiles, sim.build_profile_index_data(ctxs))
+    # Build per-profile metadata for the enriched index page
+    profile_meta: dict[str, dict] = {}
+    for ctx in ctxs:
+        name = ctx.profile_name
+        # Description: use the leaf profile's own description (last in chain)
+        leaf_desc = ""
+        if ctx.chain:
+            leaf_desc = str(ctx.chain[-1].get("description") or "")
+        profile_meta[name] = {
+            "description": leaf_desc,
+            "tools_count": len(getattr(ctx, "tools_seen", [])),
+            "udas_count": len(getattr(ctx, "udas", {})),
+        }
+
+    write_index_md(outdir, profiles, sim.build_profile_index_data(ctxs), profile_meta)
 
     if not args.no_update_mkdocs:
         mkdocs_path = REPO_ROOT / "mkdocs.yml"

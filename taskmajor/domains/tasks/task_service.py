@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime, time, timedelta
+from datetime import datetime, time, timedelta, timezone
 from typing import Any, cast
 
 from taskwarrior import ContextDTO, TaskInputDTO, TaskOutputDTO, TaskWarrior
@@ -298,7 +298,7 @@ class TaskService:
             str | None: Name of current context or None if no context is active
         """
         try:
-            contexts = self.taskwarrior_client.context_service.get_contexts()
+            contexts = self.taskwarrior_client.get_contexts()
         except Exception:
             self.logger.warning("Failed to fetch contexts from TaskWarrior", exc_info=True)
             return []
@@ -319,7 +319,7 @@ class TaskService:
             str | None: Name of current context or None if no context is active
         """
         try:
-            current = self.taskwarrior_client.context_service.get_current_context()
+            current = self.taskwarrior_client.get_current_context()
         except Exception:
             self.logger.debug("Failed to get current context", exc_info=True)
             return None
@@ -767,14 +767,14 @@ class TaskService:
             return PRIORITY_ORDER.get(task.priority or "", Priority.NONE.value)
         if field == "due":
             due = coerce_datetime(task.due)
-            return due or datetime.max.replace(tzinfo=UTC)
+            return due or datetime.max.replace(tzinfo=timezone.utc)
         if field == "status":
             return task.status
         if field == "urgency":
             return task.urgency or 0
         if field == "entry":
             entry = coerce_datetime(task.entry)
-            return entry or datetime.max.replace(tzinfo=UTC)
+            return entry or datetime.max.replace(tzinfo=timezone.utc)
         raise ValueError(
             "Unsupported sort field "
             f"'{field}'. Use one of: description, project, priority, due, status, urgency, entry."
@@ -784,7 +784,7 @@ class TaskService:
         due = coerce_datetime(task.due)
         if due is None:
             return False
-        return due < datetime.now(UTC)
+        return due < datetime.now(timezone.utc)
 
     def _is_blocked(self, task: TaskOutputDTO) -> bool:
         """Return True if the given task is blocked by any dependency that is not completed.

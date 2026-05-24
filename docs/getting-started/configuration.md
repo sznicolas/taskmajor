@@ -34,7 +34,47 @@ agent_errors_path: /data/task/agent_errors.jsonl
 # Observability (OpenTelemetry)
 otel_enabled: true
 otel_service_name: TaskMajor
+
+# Synchronization
+# Sync is controlled via the `tw_conf.sync` block. If no backend is configured
+# a sensible local backend is injected for robustness; to disable sync entirely
+# omit the `sync:` block or start with `--no-sync`.
+tw_conf:
+  taskrc: ~/.taskrc_mcp
+  taskdata: ~/.task_mcp
+
+  sync:
+    mode: "periodic"        # periodic | manual
+    interval_seconds: 300    # 5 minutes (ignored in manual mode)
+    on_exit: true            # sync on server shutdown
+
+    # Local sync server (default/backwards-compatible)
+    local:
+      server_dir: "~/.task_mcp/sync_server"
+
+    # Remote sync server — uncomment and fill in if used
+    # remote:
+    #   origin: "https://your-sync-server.example.com"
+    #   client_id: "your-uuid"
+    #   encryption_secret: "your-secret"  # put secrets in config.yaml, not CLI
 ```
+
+## CLI overrides
+
+All settings can be overridden at startup. Sync-specific flags:
+
+```bash
+# Disable sync for this run
+uv run -m taskmajor.bootstrap.server --no-sync
+
+# Use manual mode with a specific local sync directory
+uv run -m taskmajor.bootstrap.server --sync-mode manual --sync-local-dir ~/.my_sync
+
+# Override interval
+uv run -m taskmajor.bootstrap.server --sync-interval 60
+```
+
+For MCP configuration, consult your agent's documentation.
 
 ## Docker
 

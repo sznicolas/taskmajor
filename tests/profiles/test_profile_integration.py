@@ -5,7 +5,6 @@ import inspect
 import sys
 from pathlib import Path
 
-import pytest
 import yaml
 
 from taskmajor.bootstrap.core import parse_profile_args
@@ -83,18 +82,6 @@ mcp = None
 task_service = None
 
 
-def test_profile_loading_flow(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-
-def test_conflict_detection(tmp_path):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-
 def test_cli_args_parsing(monkeypatch):
     monkeypatch.setattr(
         sys,
@@ -116,27 +103,4 @@ def test_cli_args_parsing(monkeypatch):
     assert args.no_profiles is True
 
 
-def test_dynamic_registration(tmp_path, monkeypatch):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
 
-    prompt_names = {
-        getattr(prompt, "name", str(prompt))
-        for prompt in _resolve(mcp.list_prompts(run_middleware=False))
-    }
-    resource_uris = {
-        str(getattr(resource, "uri", resource))
-        for resource in _resolve(mcp.list_resources(run_middleware=False))
-    }
-
-    assert "hello" in prompt_names
-    assert "taskmajor://alpha/stats" in resource_uris
-
-
-def test_profile_uda_requirements_are_applied(tmp_path, monkeypatch):
-    pytest.skip(
-        "Custom profile paths are no longer supported. Profiles must be in taskmajor/profiles/"
-    )
-
-    assert [uda.name for uda in task_service.task_config.added_udas] == ["ticket_id"]

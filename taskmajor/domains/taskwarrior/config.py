@@ -3,10 +3,65 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+
+
+class LocalSyncConfig(BaseModel):
+    """Local sync server configuration (taskchampion-sync-server or compatible)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    server_dir: str = "~/.task_mcp/sync_server"
+
+    @field_validator("server_dir", mode="before")
+    @classmethod
+    def _expand_path(cls, value: Any) -> Any:
+        if not value:
+            return value
+        return str(Path(value).expanduser())
+
+
+class RemoteSyncConfig(BaseModel):
+    """Remote sync server configuration."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    origin: str | None = None
+    client_id: str | None = None
+    encryption_secret: str | None = None
+
+    @model_validator(mode="after")
+    def _remote_requires_origin(self) -> RemoteSyncConfig:
+        # If RemoteSyncConfig exists, origin must be provided
+        if not getattr(self, "origin", None):
+            raise ValueError("remote sync requires 'origin' when remote is configured")
+        return self
+
+
+class SyncConfig(BaseModel):
+    """Synchronization configuration for TaskWarrior."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["periodic", "manual"] = "manual"
+    interval_seconds: int = 300
+    on_exit: bool = True
+    local: LocalSyncConfig | None = None
+    remote: RemoteSyncConfig | None = None
+
+    @field_validator("interval_seconds", mode="before")
+    @classmethod
+    def _positive_interval(cls, value: Any) -> Any:
+        if isinstance(value, int) and value <= 0:
+            raise ValueError("interval_seconds must be > 0")
+        return value
+
+    @property
+    def is_configured(self) -> bool:
+        return (self.local is not None) or (self.remote is not None)
 
 
 class TaskMajorConfig(BaseModel):
@@ -25,6 +80,10 @@ class TaskMajorConfig(BaseModel):
     # If set to a path like "~/.task", agent shares user's real task database
     taskdata: str | None = None
     profiles_dir: str = str((Path(__file__).parent.parent.parent / "profiles").resolve())
+    # User-supplied extra profiles directory. Profile names are searched here before
+    # ~/.config/taskmajor/profiles/ and the built-in package profiles.
+    # Set via --profiles-dir / -D on the CLI, or auto-detected from a --config workspace dir.
+    extra_profiles_dir: str | None = None
     profile: str = "standard"
 
     # Path to the loaded TaskMajor config file (config.yaml) or the path that would be used
@@ -35,6 +94,9 @@ class TaskMajorConfig(BaseModel):
 
     agent_errors_path: str = str(Path.home() / ".taskmajor" / "agent_errors.jsonl")
 
+    # Synchronization configuration
+    sync: SyncConfig = SyncConfig()
+
     otel_service_name: str | None = None
     otel_enabled: bool = True
     otel_transport: str = "grpc"
@@ -44,7 +106,8 @@ class TaskMajorConfig(BaseModel):
     otel_logs_endpoint: str | None = None
 
     @field_validator(
-        "taskrc", "taskdata", "agent_errors_path", "profiles_dir", "config_file", mode="before"
+        "taskrc", "taskdata", "agent_errors_path", "profiles_dir", "extra_profiles_dir",
+        "config_file", mode="before"
     )
     @classmethod
     def _expand_path(cls, value: Any) -> Any:

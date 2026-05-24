@@ -17,7 +17,6 @@ class TaskConfigService:
 
     def __init__(self, taskwarrior_client: TaskWarrior) -> None:
         self._tw = taskwarrior_client
-        self._config = taskwarrior_client.config_store.config
 
     # ------------------------------------------------------------------
     # Timezone
@@ -25,13 +24,13 @@ class TaskConfigService:
 
     def get_timezone(self) -> str:
         """Get the configured timezone (or system default if not set)."""
-        tz = self._config.get("rc.timezone")
+        tz = self._tw.config_store.config.get("rc.timezone")
         if tz:
             return tz
         # System default
         import datetime
 
-        return str(datetime.datetime.now(datetime.UTC).astimezone().tzinfo)
+        return str(datetime.datetime.now(datetime.timezone.utc).astimezone().tzinfo)
 
     def set_timezone(self, timezone: str) -> None:
         """Set timezone via `task config timezone <value>`.
@@ -50,9 +49,7 @@ class TaskConfigService:
             raise ValueError(
                 f"Unknown timezone {timezone!r}. Must be a valid IANA timezone (e.g. 'Europe/Paris', 'UTC')."
             ) from err
-        result = self._tw.adapter.run_task_command(["config", "timezone", timezone])
-        if result.returncode != 0:
-            raise RuntimeError(f"Failed to set timezone: {result.stderr}")
+        self._tw.config_store.set_value("timezone", timezone)
         log.info("Timezone set to %r", timezone)
 
     # ------------------------------------------------------------------
@@ -92,7 +89,7 @@ class TaskConfigService:
             # Non-fatal: do not prevent UDA creation for unexpected DTO shapes
             log.debug("Could not inspect UdaConfig for numeric/values consistency", exc_info=True)
 
-        self._tw.uda_service.define_uda(uda_config)
+        self._tw.define_uda(uda_config)
         log.info(f"UDA '{uda_config.name}' (type={uda_config.uda_type}) configured")
 
     def delete_uda(self, name: str) -> None:
@@ -110,7 +107,7 @@ class TaskConfigService:
 
     def get_all_config(self) -> dict[str, Any]:
         """Return entire configuration dictionary."""
-        return dict(self._config)
+        return dict(self._tw.config_store.config)
 
     def get_contexts(self) -> list[ContextDTO]:
         """Get all defined contexts with their filters."""
@@ -125,12 +122,12 @@ class TaskConfigService:
         Raises:
             ValueError: If the context configuration is invalid.
         """
-        self._tw.context_service.define_context(context)
+        self._tw.define_context(context)
         log.info(f"Context '{context.name}' defined")
 
     def delete_context(self, name: str) -> None:
         """Delete a context definition by delegating to the TaskWarrior ContextService."""
-        self._tw.context_service.delete_context(name)
+        self._tw.delete_context(name)
         log.info(f"Context '{name}' deleted")
 
     # ------------------------------------------------------------------
@@ -140,6 +137,16 @@ class TaskConfigService:
     def get_sync_config(self) -> dict[str, str]:
         """Get sync server configuration if present."""
         return self._tw.config_store.get_sync_config()
+
+    def set_sync_config(self, config: dict[str, str | None]) -> None:
+        """Write sync configuration to TaskWarrior (taskrc + in-memory adapter state).
+
+        Args:
+            config: Mapping of ``sync.*`` keys to values. Pass an empty dict to
+                clear all sync keys (disables sync).
+        """
+        self._tw.config_store.set_sync_config(config)
+        log.info("Sync config written (%d key(s))", len(config))
 
     def run_sync(self) -> tuple[bool, str]:
         """Execute task sync if configured, otherwise log and return not-configured.

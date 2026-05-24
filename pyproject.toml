@@ -7,21 +7,22 @@ allow-direct-references = true
 
 [project]
 name = "taskmajor"
-version = "0.2.6"
+version = "0.3.3"
 description = "TaskMajor MCP. Coordinate your tasks. Execute with precision."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10,<3.14"
 dependencies = [
     "fastmcp>=3.0.0,<4.0.0",
-    "httpx>=0.28.1,<1.0.0",
-    "opentelemetry-distro>=0.60b1,<1.0.0",
-    "opentelemetry-exporter-otlp>=1.39.1,<2.0.0",
-    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
-    "python-json-logger>=4.0.0,<5.0.0",
     "pydantic>=2.8,<3.0.0",
-    "pydantic-ai>=1.59.0,<2.0.0",
-    "pytaskwarrior>=2.0.7",
+    "pytaskwarrior >=3.0.1, <4.0.0",
     "pyyaml>=6.0.2,<7.0.0",
+]
+
+[project.optional-dependencies]
+telemetry = [
+    "opentelemetry-sdk>=1.39.1,<2.0.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.39.1,<2.0.0",
+    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
 ]
 
 [dependency-groups]
@@ -30,10 +31,12 @@ dev = [
     "pytest>=9.0.2,<10.0.0",
     "mypy>=1.13.0,<2.0.0",
     "pytest-cov>=7.0.0,<8.0.0",
-    "astor>=0.8.1,<1.0.0",
     "types-PyYAML>=6.0.0,<7.0.0",
     "hypothesis>=6.151.12,<7.0.0",
-    "ruamel-yaml>=0.19.1",
+    # OTel required for observability tests
+    "opentelemetry-sdk>=1.39.1,<2.0.0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.39.1,<2.0.0",
+    "opentelemetry-instrumentation-httpx>=0.60b1,<1.0.0",
 ]
 docs = [
     "mkdocs>=1.6.0",
@@ -44,14 +47,18 @@ docs = [
 ]
 writer = [
     "terminaltables3",
+    "ruamel-yaml>=0.19.1",  # preserves YAML comments in generate_profile_docs.py; falls back to pyyaml
 ]
+
+[project.scripts]
+taskmajor = "taskmajor.bootstrap.server:cli"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 # Target Python version for lint checks. Align with requires-python in [project].
-target-version = "py312"
+target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint]
@@ -72,8 +79,16 @@ ignore = [
 known-first-party = ["taskmajor"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.10"
 mypy_path = ["tools"]
 
-#[tool.uv.sources]
-#pytaskwarrior = { path = "../../pytaskwarrior", editable = true }
+[tool.hatch.build.targets.wheel]
+packages = ["taskmajor"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "taskmajor/",
+  "tests/",
+  "pyproject.toml",
+  "README.md",
+]

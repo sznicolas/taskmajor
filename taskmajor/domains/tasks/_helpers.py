@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, time
+from datetime import date, datetime, time, timezone
 
 
 def coerce_datetime(value: str | date | datetime | None) -> datetime | None:
@@ -16,9 +16,9 @@ def coerce_datetime(value: str | date | datetime | None) -> datetime | None:
         return None
 
     if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=UTC)
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     if isinstance(value, date):
-        return datetime.combine(value, time.min, tzinfo=UTC)
+        return datetime.combine(value, time.min, tzinfo=timezone.utc)
 
     # Try to parse as ISO format
     normalized = value.strip()
@@ -27,7 +27,7 @@ def coerce_datetime(value: str | date | datetime | None) -> datetime | None:
 
     try:
         parsed = datetime.fromisoformat(normalized)
-        return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
     except ValueError:
         # Not an ISO format - assume it's a TaskWarrior expression
         # Return None to signal: "pass this string directly to TaskWarrior"
@@ -40,7 +40,7 @@ def serialize_datetime(value: date | datetime | None) -> str | None:
         return None
     if isinstance(value, datetime):
         return value.isoformat()
-    return datetime.combine(value, time.min, tzinfo=UTC).isoformat()
+    return datetime.combine(value, time.min, tzinfo=timezone.utc).isoformat()
 
 
 def normalize_project_name(project: str | None) -> str | None:

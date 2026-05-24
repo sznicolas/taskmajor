@@ -1,69 +1,98 @@
 """
 Core logic for TaskMajor server, separated from CLI and package entrypoints.
+
+Orchestrates initialization by delegating to:
+- bootstrap.cli        — argument parsing
+- bootstrap.initializers — resource creation (telemetry, proxy, sync engine)
 """
 
 from __future__ import annotations
 
-import argparse
+import atexit
 import logging
+import uuid
+from pathlib import Path
 from typing import Literal, cast
 
 from fastmcp import FastMCP
 from fastmcp.resources import FunctionResource
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from pydantic import AnyUrl
-from taskwarrior import TaskWarrior
 from taskwarrior.dto.uda_dto import UdaConfig, UdaType
 
-from taskmajor.domains.observability import (
-    AgentErrorLog,
-    configure_telemetry,
-    patch_mcp_instrumentation,
-)
+from taskmajor.domains.observability import AgentErrorLog
 from taskmajor.domains.profiles import ProfileConflictError, ProfileManager
 from taskmajor.domains.tasks import TaskService
 from taskmajor.domains.taskwarrior import TaskMajorConfig, config
+from taskmajor.domains.taskwarrior.config import SyncConfig
 from taskmajor.domains.taskwarrior.init import init_taskwarrior
 from taskmajor.mcp import register_all
-from taskmajor.utils.task_serializer import install_serializer
+from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
+
+from .cli import merge_sync_cli_overrides, parse_profile_args, parse_server_args
+from .initializers import create_sync_engine, create_taskwarrior_proxy, setup_telemetry
 
 log = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Backward-compatibility re-exports (tests and external code import from here)
+# ---------------------------------------------------------------------------
+__all__ = [
+    "create_mcp",
+    "main",
+    "merge_sync_cli_overrides",
+    "parse_profile_args",
+    "resolve_sync_config",
+    "start_mcp",
+]
 
-def parse_profile_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(add_help=False)
-    # Single profile only (config.profile or CLI override)
-    parser.add_argument("--profile", dest="profile", default=None)
-    parser.add_argument("--no-profiles", action="store_true", default=False)
-    parser.add_argument(
-        "--transport",
-        dest="transport",
-        default=None,
-        help="MCP transport (stdio, streamable-http, sse)",
-    )
-    return parser.parse_known_args()[0]
+# Alias preserved for tests importing the old name
+resolve_sync_config = merge_sync_cli_overrides
 
 
-def _apply_profile(
-    mcp: FastMCP, task_service: TaskService, profile_manager: ProfileManager
-) -> None:
-    """Apply all profile contributions from the loaded chain: UDAs, contexts, prompts, and resources.
+def _apply_sync_config(sync_cfg: SyncConfig, tw_client: TaskWarriorProxy) -> None:
+    """Write SyncConfig into TaskWarrior (taskrc + in-memory adapter state) via the proxy.
 
-    Processes the profile chain (parents first, child last) to apply:
-    - UDAs (from all profiles)
-    - Contexts (from all profiles)
-    - Prompts (registered dynamically)
-    - Resources (registered dynamically)
+    An empty sync_map clears any stale sync.* keys (handles --no-sync / unconfigured).
+    Must be called after proxy creation and before SyncEngine start so that
+    ``is_sync_configured()`` returns the correct value for the engine.
+
+    For remote sync without an explicit client_id, a stable UUID is preserved across
+    restarts: an existing taskrc value is reused, or a new one is generated and persisted.
+
+    For local sync, the server_dir is created if it does not exist.
     """
+    sync_map: dict[str, str | None] = {}
+    if sync_cfg.local:
+        server_dir = Path(sync_cfg.local.server_dir).expanduser()
+        server_dir.mkdir(parents=True, exist_ok=True)
+        log.debug("Local sync server dir ready: %s", server_dir)
+        sync_map["sync.local.server_dir"] = str(server_dir)
+    if sync_cfg.remote:
+        sync_map["sync.server.origin"] = sync_cfg.remote.origin
+        if sync_cfg.remote.client_id:
+            sync_map["sync.server.client_id"] = sync_cfg.remote.client_id
+        else:
+            # Preserve a stable client_id across restarts: reuse any existing value in
+            # the taskrc, otherwise generate a new UUID and persist it now.
+            existing = tw_client.config_store.get_sync_config().get("sync.server.client_id")
+            sync_map["sync.server.client_id"] = existing or str(uuid.uuid4())
+        if sync_cfg.remote.encryption_secret:
+            sync_map["sync.encryption.secret"] = sync_cfg.remote.encryption_secret
+    tw_client.config_store.set_sync_config(sync_map)
+    log.info("[SyncConfig] Applied (local=%s, remote=%s)", bool(sync_cfg.local), bool(sync_cfg.remote))
+
+
+def _apply_profile_tw_config(
+    task_service: TaskService, profile_manager: ProfileManager
+) -> None:
+    """Apply UDAs and contexts from all loaded profiles to TaskWarrior."""
     manifests = profile_manager.get_loaded_profiles()
     if not manifests:
         return
 
-    # Apply UDAs and contexts from all profiles in the chain (parents first, child last)
     for manifest in manifests:
         log.info("Applying profile: %s (v%s)", manifest.name, manifest.version)
 
-        # UDAs
         for uda in manifest.udas:
             try:
                 task_service.task_config.add_uda(
@@ -84,10 +113,8 @@ def _apply_profile(
                     exc,
                 )
 
-        # Contexts
         for ctx in manifest.contexts:
             try:
-                # Import ContextDTO if not already imported
                 from taskwarrior.dto.context_dto import ContextDTO
 
                 task_service.task_config.define_context(
@@ -106,7 +133,9 @@ def _apply_profile(
                     exc,
                 )
 
-    # Prompts (from all profiles, merged by PromptLoader)
+
+def _register_profile_mcp(mcp: FastMCP, profile_manager: ProfileManager) -> None:
+    """Register prompts and resources from all loaded profiles on the MCP server."""
     prompt_loader = profile_manager.get_prompt_loader()
     for prompt_name in prompt_loader.list_prompts():
         if not prompt_name or not prompt_name.strip():
@@ -133,7 +162,6 @@ def _apply_profile(
             _make_prompt_callable(prompt_name)
         )
 
-    # Resources (from all profiles, merged by ResourceMapper)
     resource_mapper = profile_manager.get_resource_mapper()
     for uri in resource_mapper.list_resources():
         resource_def = resource_mapper.get_resource(uri)
@@ -152,6 +180,33 @@ def _apply_profile(
         )
 
 
+def _bootstrap_taskwarrior(
+    tw_client: TaskWarriorProxy,
+    sync_cfg: SyncConfig,
+    profile_manager: ProfileManager,
+    task_service: TaskService,
+) -> None:
+    """Apply all TaskWarrior configuration in a single pass: sync, UDAs, contexts.
+
+    Analogous to _apply_profile but focused on the TaskWarrior runtime state,
+    not MCP registration. Must be called after proxy creation and before SyncEngine start.
+    """
+    _apply_sync_config(sync_cfg, tw_client)
+    _apply_profile_tw_config(task_service, profile_manager)
+
+
+def _apply_profile(
+    mcp: FastMCP, task_service: TaskService, profile_manager: ProfileManager
+) -> None:
+    """Apply all profile contributions: UDAs/contexts to TaskWarrior, prompts/resources to MCP.
+
+    Preserved for backward compatibility. Internally delegates to
+    _apply_profile_tw_config and _register_profile_mcp.
+    """
+    _apply_profile_tw_config(task_service, profile_manager)
+    _register_profile_mcp(mcp, profile_manager)
+
+
 def create_mcp(
     cfg: TaskMajorConfig | None = None,
     cli_profile: str | None = None,
@@ -163,47 +218,22 @@ def create_mcp(
     module-level `config` is used.
 
     Order of operations:
-    1. Setup telemetry and MCP
-    2. Initialize TaskWarrior client
-    3. Load profile
-    4. Create TaskService
-    5. Apply profile components (UDAs, contexts, prompts, resources)
+    1. Setup telemetry and instrument MCP
+    2. Initialize TaskWarrior client + proxy
+    3. Load profiles
+    4. Create TaskService and apply profile TW config (UDAs, contexts)
+    5. Start SyncEngine if configured
+    6. Register all MCP tools and profile resources
     """
     cfg = cfg or config
 
-    configure_telemetry(
-        service_name=cfg.otel_service_name or cfg.server_name,
-        log_level=getattr(logging, cfg.log_level.upper()),
-        log_format=cfg.log_format,
-        otel_enabled=cfg.otel_enabled,
-        traces_endpoint=cfg.otel_traces_endpoint or cfg.otel_exporter_endpoint,
-        metrics_endpoint=cfg.otel_metrics_endpoint or cfg.otel_exporter_endpoint,
-        logs_endpoint=cfg.otel_logs_endpoint or cfg.otel_exporter_endpoint,
-        resource_attributes={"fastmcp.server.name": cfg.server_name},
-    )
-
-    # Log TaskWarrior config (taskrc and taskdata) now that logging is configured
-    if cfg.taskdata:
-        log.info(
-            "Using TaskWarrior configuration: taskrc=%s, taskdata=%s", cfg.taskrc, cfg.taskdata
-        )
-    else:
-        log.info("Using TaskWarrior configuration: taskrc=%s, taskdata=<isolated>", cfg.taskrc)
-
-    # Log TaskMajor config file path
-    log.info("TaskMajor config file: %s", getattr(cfg, "config_file", "<none>"))
-
-    # Instrument HTTPX for OpenTelemetry
-    HTTPXClientInstrumentor().instrument()
-
     mcp = FastMCP(name=cfg.server_name)
-    patch_mcp_instrumentation(mcp)
+    setup_telemetry(cfg, mcp)
     init_taskwarrior(cfg)
-    taskwarrior_client = TaskWarrior(
-        taskrc_file=cfg.taskrc,
-        data_location=cfg.taskdata,
-    )
-    install_serializer(taskwarrior_client)
+
+    taskwarrior_client = create_taskwarrior_proxy(cfg)
+    atexit.register(taskwarrior_client.shutdown)
+
     profile_manager = ProfileManager(cfg, cli_profile=cli_profile)
     error_log = AgentErrorLog(cfg.agent_errors_path)
 
@@ -214,23 +244,23 @@ def create_mcp(
         raise
 
     task_service = TaskService(taskwarrior_client=taskwarrior_client)
-
-    # Attach task_service to ProfileManager so ResourceMapper can use it
     profile_manager.set_task_service(task_service)
-    # Load resources now that task_service is available
     profile_manager.load_components()
-
     mcp.instructions = profile_manager.get_instructions()
 
-    # Compute effective tool whitelist: union of all tools declared in the profile chain.
-    # If no profile in the chain declares any tools, the whitelist is empty (no tools registered).
+    _bootstrap_taskwarrior(taskwarrior_client, cfg.sync, profile_manager, task_service)
+
+    sync_engine = create_sync_engine(taskwarrior_client, cfg.sync)
+    if sync_engine is not None:
+        atexit.register(sync_engine.stop)
+
     tool_whitelist: set[str] = set()
     for manifest in profile_manager.get_loaded_profiles():
         tool_whitelist.update(manifest.tools)
     log.info("Effective tool whitelist (%d tools): %s", len(tool_whitelist), sorted(tool_whitelist))
 
-    register_all(mcp, task_service, error_log, tool_whitelist=tool_whitelist)
-    _apply_profile(mcp, task_service, profile_manager)
+    register_all(mcp, task_service, error_log, tool_whitelist=tool_whitelist, sync_engine=sync_engine)
+    _register_profile_mcp(mcp, profile_manager)
 
     return mcp, task_service, error_log
 
@@ -238,30 +268,31 @@ def create_mcp(
 async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
     """Main function to run the TaskMajor server.
 
-    This will create/initialize the MCP and then run it. Prefer using
-    create_mcp() directly for tests to avoid starting the server.
-
-    If TaskWarrior is not available on the PATH, print a friendly message
-    and exit with a helpful link to the py-taskwarrior build documentation.
+    Prefer using create_mcp() directly in tests to avoid starting the server.
     """
-    # Parse command-line arguments for configuration overrides
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--taskrc", help="TaskWarrior config file path")
-    parser.add_argument("--taskdata", help="TaskWarrior data directory path")
-    parser.add_argument("--server-port", type=int, help="Server port number")
-    parser.add_argument("--server-host", help="Server host address")
-    parser.add_argument("--log-level", help="Log level")
-    parser.add_argument("--profile", help="Profile name to use")
-    parser.add_argument("--transport", help="MCP transport (stdio, streamable-http, sse)")
-    parser.add_argument("--no-profiles", action="store_true", help="Disable profile loading")
+    import sys
 
-    # Parse all additional arguments as config overrides, but keep command-line args separate
-    cfg = config_override or config
+    args = parse_server_args()
 
-    # Parse arguments and update config if necessary
-    args, unknown_args = parser.parse_known_args()
+    # --config / -c: reload config from a specific file or workspace directory.
+    # This takes precedence over the module-level singleton and any config_override.
+    if args.config:
+        cfg = TaskMajorConfig.load(args.config)
+    else:
+        cfg = (config_override or config).model_copy(deep=True)
 
-    # Apply configuration overrides from command-line arguments
+    # --profiles-dir / -D: explicit extra profiles directory (highest precedence).
+    # Falls back to auto-detection of <config-dir>/profiles/ when --config is a workspace dir.
+    # config.yaml's extra_profiles_dir is already in cfg after load(); CLI overrides it.
+    if getattr(args, "profiles_dir", None):
+        cfg.extra_profiles_dir = args.profiles_dir
+    elif not cfg.extra_profiles_dir and args.config:
+        config_path = Path(args.config).expanduser()
+        if config_path.is_dir():
+            auto_profiles = config_path / "profiles"
+            if auto_profiles.exists() and auto_profiles.is_dir():
+                cfg.extra_profiles_dir = str(auto_profiles)
+
     if args.taskrc:
         cfg.taskrc = args.taskrc
     if args.taskdata:
@@ -273,7 +304,8 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
     if args.log_level:
         cfg.log_level = args.log_level
 
-    # Determine profile from command line or config
+    cfg.sync = merge_sync_cli_overrides(cfg.sync, args)
+
     if args.profile:
         cli_profile = args.profile
     elif not args.no_profiles and cfg.profile:
@@ -281,27 +313,17 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
     else:
         cli_profile = None
 
-    # Determine transport: CLI override > config > default
-    transport = cfg.server_transport
-    if getattr(args, "transport", None):
-        transport = args.transport
-
-    log.info(f"Using MCP transport: {transport}")
+    transport = args.transport or cfg.server_transport
+    log.info("Using MCP transport: %s", transport)
 
     try:
         mcp, task_service, _ = create_mcp(cfg, cli_profile=cli_profile)
     except Exception as exc:
-        # If the underlying error is a TaskConfigurationError from pytaskwarrior,
-        # provide a friendly, actionable message. Otherwise re-raise.
         try:
-            # Import here to avoid a hard dependency at module import time
             from taskwarrior import TaskConfigurationError  # type: ignore
         except Exception:
             raise
-
         if isinstance(exc, TaskConfigurationError):
-            import sys
-
             msg = (
                 "TaskMajor cannot start because the TaskWarrior 'task' command was not found.\n"
                 "Please ensure TaskWarrior is installed and available in PATH, and that\n"
@@ -312,25 +334,22 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
             print(msg, file=sys.stderr)
             print(str(exc), file=sys.stderr)
             raise SystemExit(1) from exc
-        # Not a TaskConfigurationError - re-raise so the caller/test sees it
         raise
+
     info = task_service.taskwarrior_client.get_info()
-    version = info.get("version")
-    if not (isinstance(version, str) and version.startswith("3")):
-        import sys
+    if info.get("backend_type", "") != "taskchampion":
+        version = info.get("backend_version", "")
+        if not (isinstance(version, str) and version.startswith("3")):
+            msg = (
+                "TaskMajor cannot start because the TaskWarrior 'task' version should be '3.*.*'.\n"
+                "If your TaskWarrior version is older, please ensure TaskWarrior is installed and "
+                "available in PATH, and that pytaskwarrior is correctly configured. See:\n"
+                "https://pytaskwarrior.readthedocs.io/en/latest/building-taskwarrior/\n\n"
+            )
+            print(msg, file=sys.stderr)
+            raise SystemExit(1)
 
-        msg = (
-            "TaskMajor cannot start because the TaskWarrior 'task' version shoud be '3.*.*'.\n"
-            "If your TaskWarrior version is older, please ensure TaskWarrior is installed and available in PATH, and that\n"
-            "pytaskwarrior is correctly configured. See the build instructions:\n"
-            "https://pytaskwarrior.readthedocs.io/en/latest/building-taskwarrior/\n\n"
-        )
-        print(msg, file=sys.stderr)
-        raise SystemExit(1)
-
-    # Run MCP transport. Don't pass port/host for stdio transport implementations
-    # because run_stdio_async() does not accept these keyword arguments.
-    cast_transport = cast(Literal['stdio', 'http', 'sse', 'streamable-http'] | None, transport)
+    cast_transport = cast(Literal["stdio", "http", "sse", "streamable-http"] | None, transport)
     if transport == "stdio":
         await mcp.run_async(transport=cast_transport)
     else:
@@ -340,3 +359,4 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
 async def main():
     """Main entry point for the TaskMajor server."""
     await start_mcp()
+
