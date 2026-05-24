@@ -1,9 +1,10 @@
-import yaml
+import importlib
 import shutil
 from pathlib import Path
 
+import yaml
+
 from taskmajor.domains.taskwarrior.config import TaskMajorConfig
-import importlib
 
 
 def _project_root() -> Path:

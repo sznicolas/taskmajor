@@ -28,7 +28,12 @@ from taskmajor.domains.taskwarrior.init import init_taskwarrior
 from taskmajor.mcp import register_all
 from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
 
-from .cli import merge_sync_cli_overrides, parse_profile_args, parse_server_args, verbosity_to_log_level
+from .cli import (
+    merge_sync_cli_overrides,
+    parse_profile_args,
+    parse_server_args,
+    verbosity_to_log_level,
+)
 from .initializers import create_sync_engine, create_taskwarrior_proxy, setup_telemetry
 
 log = logging.getLogger(__name__)

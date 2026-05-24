@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import sys
 from unittest.mock import AsyncMock, MagicMock, patch
-
 
 # ---------------------------------------------------------------------------
 # telemetry.py — console handler must use sys.stderr
@@ -16,7 +14,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 class TestTelemetryConsoleHandler:
     def test_console_handler_uses_stderr_not_stdout(self):
         """configure_telemetry must attach a StreamHandler on sys.stderr."""
-        import importlib
 
         # Reload module with _configured reset so configure_telemetry runs fresh.
         import taskmajor.domains.observability.telemetry as tel_module

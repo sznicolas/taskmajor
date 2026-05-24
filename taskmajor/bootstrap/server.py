@@ -7,8 +7,6 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from taskmajor.domains.taskwarrior import config as _task_config
-
 from .core import main
 
 

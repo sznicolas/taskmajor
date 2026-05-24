@@ -1,5 +1,6 @@
-import yaml
 from pathlib import Path
+
+import yaml
 
 from taskmajor.domains.taskwarrior.config import TaskMajorConfig
 
