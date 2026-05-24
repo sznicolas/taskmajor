@@ -162,8 +162,8 @@ class TaskMajorConfig(BaseModel):
         # This ensures package-relative values like "taskmajor/profiles" point to the installed package dir.
         path_fields = ["profiles_dir", "extra_profiles_dir", "taskdata", "agent_errors_path", "taskrc"]
         for field in path_fields:
-            val = getattr(cfg, field, None)
-            if val in (None, ""):
+            val: str | None = getattr(cfg, field, None)
+            if not val:
                 continue
             p = Path(val)
             if not p.is_absolute():
