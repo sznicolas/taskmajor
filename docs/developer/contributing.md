@@ -274,3 +274,10 @@ If you're stuck:
 4. Ask in the PR or open a discussion
 
 Happy contributing! 🎉
+
+## See Also
+
+- [Testing](testing.md) — Test patterns and coverage guide
+- [Architecture](architecture.md) — System overview before diving in
+- [Profile Composition](profile-composition.md) — If contributing a new profile
+- [API Reference](../api-reference/index.md) — Tools and resources reference

@@ -1,7 +1,7 @@
 site_name: TaskMajor
 site_description: TaskMajor MCP. Coordinate your tasks. Execute with precision.
 site_url: https://taskmajor.readthedocs.io/
-repo_url: https://github.com/yourusername/taskmajor
+repo_url: https://github.com/sznicolas/taskmajor
 edit_uri: edit/main/docs/
 theme:
   name: material
@@ -35,6 +35,7 @@ nav:
       - Build from Source: deployment/build-from-source.md
       - Troubleshooting: https://github.com/yourusername/taskmajor/issues
   - Configuration: getting-started/configuration.md
+  - CLI Reference: CLI_USAGE.md
   - API Reference:
       - Overview: api-reference/index.md
       - Resources: api-reference/resources.md
@@ -89,13 +90,12 @@ markdown_extensions:
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
-  - pymdownx.tasklist
-  - tables
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist
+  - tables
   - toc:
       permalink: true

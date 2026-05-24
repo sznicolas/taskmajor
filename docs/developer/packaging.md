@@ -1,31 +1,37 @@
-Packaging et publication
+# Packaging and publishing
 
-But: décrire comment builder et publier sur TestPyPI / PyPI, checklist CI et fichiers à inclure/exclure.
+How to build and publish TaskMajor to TestPyPI / PyPI.
 
-Étapes rapides
+## Quick steps
 
-1. Build localement
+### 1. Build locally
 
 ```bash
 python -m pip install --upgrade build twine
 python -m build
 ```
 
-2. Tester l'installation
+### 2. Test the installation
 
 ```bash
 python -m pip install dist/*
 python -c "import taskmajor; print(taskmajor.__name__)"
 ```
 
-3. Publier sur TestPyPI
+### 3. Publish to TestPyPI
 
 ```bash
-python -m pip install --upgrade twine
 python -m twine upload --repository testpypi dist/*
 ```
 
-Notes
+### 4. Publish to PyPI
 
-- Les profiles et fichiers de config par défaut sont inclus via MANIFEST.in et l'option hatch build.include.
-- Ne pas emballer les données utilisateur (~/.taskrc, ~/.task) ; documenter les chemins par défaut et variables d'environnement pour les overrides.
+```bash
+python -m twine upload dist/*
+```
+
+## Notes
+
+- Profiles and default config files are included via `MANIFEST.in` and the `hatch build.include` option.
+- Do not bundle user data (`~/.taskrc`, `~/.task`); document the default paths and environment variables for overrides.
+- Use `README_PYPI.md` as the `long_description` in `pyproject.toml` so the PyPI page stays lightweight.

@@ -63,7 +63,7 @@ The server starts at `http://localhost:8888`. Point your AI agent at it.
 | **[Profiles](docs/user-guides/profiles/README.md)** | Workflow methodologies & custom profiles |
 | **[Docker: Custom Profiles](docs/deployment/docker-custom-profile.md)** | Mount profiles without overwriting built-ins |
 | **[Troubleshooting](https://github.com/nschmeltz/taskmajor/issues)** | Common issues and solutions |
-| **[Contributing](docs/developer/contributing.md)** | Add a new agent integration |
+| **[Contributing](docs/developer/contributing.md)** | Development guidelines & pull requests |
 
 
 ## 🌐 Community

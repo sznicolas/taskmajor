@@ -260,3 +260,10 @@ resources:
 - `taskmajor/domains/profiles/profile_manager.py` — profile loading & extends resolution
 - `taskmajor/domains/profiles/resource_mapper.py` — resource composition and backend param validation
 - `taskmajor/domains/profiles/models.py` — manifest model
+
+## See Also
+
+- [Profile System](../user-guides/profiles/profile-system.md) — User-facing profile guide
+- [API Reference → Resources](../api-reference/resources.md) — Available backend functions
+- [API Reference → Tools](../api-reference/tools.md) — Available tools
+- [Architecture](architecture.md) — Profile loading in the initialization sequence

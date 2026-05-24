@@ -5,8 +5,8 @@ Get up and running with TaskMajor in 5 minutes.
 ## 1. Start the Server
 
 ```bash
-cd taskmajor
-python -m taskmajor.bootstrap.server
+pip install taskmajor
+taskmajor
 ```
 
 You should see:
@@ -80,11 +80,8 @@ GET taskmajor://queue/unsorted
 
 ## Troubleshooting
 
-### "TaskWarrior 'task' command not found"
-Install TaskWarrior: https://taskwarrior.org/download/build/
-
 ### "Connection refused"
-Ensure the server is running: `python -m taskmajor.bootstrap.server`
+Ensure the server is running: `taskmajor`
 
 ### Permissions errors
 Check `.env` paths have read/write permissions
