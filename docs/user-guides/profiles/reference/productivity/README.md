@@ -63,23 +63,23 @@ Structured workflow with reviews, dashboards, and tags. Ideal for GTD-inspired u
 ## Resources:
 | URI | backend.function | params | name | source |
 |---|---|---|---|---|
-| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks |  |
-| taskmajor://agenda/today | query_tasks | {"filter": "status:pending due.before:eod", "sort": ["due", "priority", "description"]} | Today's Agenda |  |
-| taskmajor://agenda/week | query_tasks | {"filter": "status:pending due.after:now due.before:now+7d", "sort": ["due", "priority", "description"]} | Week Ahead |  |
-| taskmajor://status/overdue | query_tasks | {"filter": "status:pending due.before:now", "sort": ["due", "priority", "description"]} | Overdue Tasks |  |
-| taskmajor://queue/unsorted | query_tasks | {"filter": "status:pending project:Inbox", "sort": ["priority", "due", "description"]} | Unsorted Queue |  |
-| taskmajor://roadmap/project | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "project"} | Project Roadmap |  |
-| taskmajor://roadmap/priority | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "priority"} | Priority Roadmap |  |
-| taskmajor://roadmap/day | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "day"} | Day Roadmap |  |
-| taskmajor://roadmap/week | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "week"} | Week Roadmap |  |
-| taskmajor://analytics/summary | get_stats | {"filters": {"status": "all"}} | Task Statistics |  |
-| taskmajor://metadata/projects | get_projects | {} | Projects |  |
-| taskmajor://metadata/tags | get_tags | {} | Tags |  |
-| taskmajor://config/schema | get_metadata | {} | API Schema |  |
-| taskmajor://metadata/udas | get_udas | {} | UDAs |  |
-| taskmajor://dashboard/overview | query_tasks | {"filter": "status:pending due.before:now+7d"} | Dashboard Overview |  |
-| taskmajor://review/daily | query_tasks | {"filter": "status:pending due.before:eod"} | Daily Review View |  |
-| taskmajor://review/weekly | query_tasks | {"filter": "status:pending due.before:now+7d"} | Weekly Review View |  |
+| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks | base |
+| taskmajor://agenda/today | query_tasks | {"filter": "status:pending due.before:eod", "sort": ["due", "priority", "description"]} | Today's Agenda | standard |
+| taskmajor://agenda/week | query_tasks | {"filter": "status:pending due.after:now due.before:now+7d", "sort": ["due", "priority", "description"]} | Week Ahead | standard |
+| taskmajor://status/overdue | query_tasks | {"filter": "status:pending due.before:now", "sort": ["due", "priority", "description"]} | Overdue Tasks | standard |
+| taskmajor://queue/unsorted | query_tasks | {"filter": "status:pending project:Inbox", "sort": ["priority", "due", "description"]} | Unsorted Queue | standard |
+| taskmajor://roadmap/project | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "project"} | Project Roadmap | standard |
+| taskmajor://roadmap/priority | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "priority"} | Priority Roadmap | standard |
+| taskmajor://roadmap/day | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "day"} | Day Roadmap | standard |
+| taskmajor://roadmap/week | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "week"} | Week Roadmap | standard |
+| taskmajor://analytics/summary | get_stats | {"filters": {"status": "all"}} | Task Statistics | standard |
+| taskmajor://metadata/projects | get_projects | {} | Projects | standard |
+| taskmajor://metadata/tags | get_tags | {} | Tags | standard |
+| taskmajor://config/schema | get_metadata | {} | API Schema | standard |
+| taskmajor://metadata/udas | get_udas | {} | UDAs | productivity |
+| taskmajor://dashboard/overview | query_tasks | {"filter": "status:pending due.before:now+7d"} | Dashboard Overview | productivity |
+| taskmajor://review/daily | query_tasks | {"filter": "status:pending due.before:eod"} | Daily Review View | productivity |
+| taskmajor://review/weekly | query_tasks | {"filter": "status:pending due.before:now+7d"} | Weekly Review View | productivity |
 
 ---
 

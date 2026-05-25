@@ -40,7 +40,7 @@ Minimal task CRUD foundation. Provides essential tools, a pending-tasks resource
 ## Resources:
 | URI | backend.function | params | name | source |
 |---|---|---|---|---|
-| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks |  |
+| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks | base |
 
 ---
 
