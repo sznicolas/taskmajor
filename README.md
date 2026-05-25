@@ -65,6 +65,10 @@ The server starts at `http://localhost:8888`. Point your AI agent at it.
 | **[Troubleshooting](https://github.com/nschmeltz/taskmajor/issues)** | Common issues and solutions |
 | **[Contributing](docs/developer/contributing.md)** | Development guidelines & pull requests |
 
+## Debugging
+```
+fastmcp dev inspector run_dev.py
+```
 
 ## 🌐 Community
 
