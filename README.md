@@ -1,77 +1,125 @@
-# TaskMajor — Tailored MCP Workflows for AI Agents
+# TaskMajor
 
-[![codecov](https://codecov.io/gh/sznicolas/taskmajor/branch/main/graph/badge.svg)](https://codecov.io/gh/sznicolas/taskmajor)
-[![Coverage Status](https://img.shields.io/badge/coverage-90%25-brightgreen)](docs/TESTING.md#coverage)
+[![PyPI](https://img.shields.io/pypi/v/taskmajor)](https://pypi.org/project/taskmajor/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![MCP](https://img.shields.io/badge/MCP-compatible-blueviolet)](#mcp-model-context-protocol)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](#license)
+[![MCP Compatible](https://img.shields.io/badge/MCP-compatible-blueviolet)](#quick-start)
+[![Local‑First](https://img.shields.io/badge/local--first-%E2%9C%93-brightgreen)](#why-taskmajor)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![codecov](https://codecov.io/gh/sznicolas/taskmajor/branch/main/graph/badge.svg)](https://codecov.io/gh/sznicolas/taskmajor)
 
-> **Your tasks. Your method. Your agents.**
+> **Your tasks. Your rules. Your agents.**
 
-TaskMajor connects your AI assistants to your task management—organized your way, hosted on your terms.
+A **local-first MCP server** that gives AI agents native access to a full TaskWarrior-compatible engine.  
+No cloud. No binary to install. No lock-in. Just a `pip install` and your agents are in control.
 
-
-Ask your assistant:
-```
+Ask your agent:
+```text
 "Add a task to review the API spec"
 "What's on my plate for today?"
-"Run my daily review"
+"Run my weekly review"
 "Show me the roadmap for Project X"
 ```
 
-## Why TaskMajor?
-TaskWarrior is powerful but CLI-only. TaskMajor gives AI agents native access to its engine, and the profile system lets you shape the interaction model to match your methodology rather than the other way around.
-Behind this sits [**TaskWarrior**](https://taskwarrior.org)—a remarkably flexible, battle-tested task engine. It runs locally, stores plain text, and bends to almost any organizational style. TaskMajor builds on that foundation and adds its own layer of adaptability: the **profile system**. Each profile defines a unique contract of exposed tools, views, and behaviors—turning TaskMajor into anything from a simple to-do list to a full GTD system or a multi-agent coordination hub. Explore the [built-in profiles](docs/user-guides/profiles/reference/) or learn how to compose and extend them in the [profile documentation](docs/user-guides/profiles/profile-system.md).
+---
 
-Ready to transform your task management? Jump straight into the [Quick Start](#quick-start) to get running in minutes.
+## Why TaskMajor?
+
+Most task managers are cloud-first and agent-hostile. TaskMajor is neither.
+
+- 🔒 **100% local & private** — all data stays on your machine, stored as plain text via the embedded TaskChampion engine
+- ⚙️ **Full TaskWarrior power** — projects, priorities, due dates, tags, UDAs, dependencies, contexts — all accessible by your agent
+- 🎭 **Profile System** — the feature no other task MCP has: define exactly what your agent can see and do, adapted to *your* methodology
+- ⚡ **Zero friction** — one command installs and starts a fully functional MCP server
+
+---
 
 ## 🚀 Quick Start
 
 ```bash
-pip install taskmajor
-taskmajor
+pip install taskmajor   # or: uv tool install taskmajor
+taskmajor               # starts at http://localhost:8888
 ```
 
-The server starts at `http://localhost:8888`. Point your AI agent at it.
+Point your MCP client (Claude Desktop, Hermes, Continue, or any MCP-compatible agent) at `http://localhost:8888`.
 
-> **That's it.** TaskMajor bundles an embedded TaskWarrior engine (no external TaskWarrior binary required).
+> **That's it.** No TaskWarrior binary to install — the engine is embedded.
+
+**Want a specific workflow?**
+
+```bash
+taskmajor --profile standard      # task CRUD + agenda (default)
+taskmajor --profile productivity  # GTD: reviews, energy levels, contexts
+taskmajor --profile project-mgmt  # sprints, effort tracking, blockers queue
+```
+
+→ [Full installation options](docs/getting-started/index.md) — uv, Docker, from source
 
 ---
 
-**Go further:**
+## 📸 Demo
 
-- 📦 **[Installation options](docs/getting-started/index.md)** — uv, Docker, from source
-- ⚙️ **[Configuration & CLI](docs/CLI_USAGE.md)** — workspace dir (`-c`), config file, all flags
-- 🎭 **[Profiles](docs/user-guides/profiles/reference/)** — GTD, project management, or your own workflow
+<!-- TODO: Add a screenshot or animated GIF here showing TaskMajor in action with an MCP client -->
+> *Screenshot or animated demo coming soon.*
 
-  ```bash
-  taskmajor --profile standard      # default: task CRUD + agenda
-  taskmajor --profile productivity  # GTD: reviews, energy levels, contexts
-  taskmajor --profile project-mgmt  # sprints, blockers, effort tracking
-  ```
+---
 
+## 🎭 Profile System — TaskMajor's Killer Feature
+
+Profiles are the heart of TaskMajor. Each profile defines a **complete behavioral contract** for your agent: what tools it can call, what data structures exist, what views it can read, and how it should reason about your tasks.
+
+| Profile | Extends | What it unlocks |
+|---|---|---|
+| `minimal` | — | Bare CRUD: add, query, complete, delete |
+| `standard` | minimal | Agenda views, date tools, metadata, organization prompts |
+| `productivity` | standard | GTD: energy levels (`low/medium/high`), daily & weekly reviews, capture workflow, context tags (`+@`) |
+| `project-mgmt` | standard | Sprint planning, effort analytics, blockers queue |
+| *your-profile* | any built-in | Extend any profile without touching the package |
+
+**Custom profile in 3 lines:**
+
+```yaml
+# ~/.config/myproject/profiles/myprofile/manifest.yaml
+extends: [productivity]
+# add your own UDAs, contexts, resources, and agent instructions
+```
+
+```bash
+taskmajor -c ~/.config/myproject
+```
+
+→ [Profile System documentation](docs/user-guides/profiles/profile-system.md)
+
+---
+
+## ✨ Key Features
+
+- 🔒 **Private by design** — plain-text storage, TaskChampion engine, runs entirely on your machine
+- 🧠 **Profile-shaped agents** — agents see only what you expose; switch workflows with one flag
+- ⚡ **Energy-aware scheduling** — `low / medium / high` energy UDA lets your agent suggest tasks that match your current state
+- 🏷️ **Safe context tags** — `+@work`, `+@home`, `+@focus` filter tasks without breaking TaskWarrior's native context system
+- 📅 **Flexible date expressions** — natural language dates resolved before any write operation
+- 📋 **Daily & weekly reviews** — structured review resources and prompts built into the `productivity` profile
+- 🔄 **Optional sync** — periodic or manual sync to a TaskChampion server (local or remote)
+- 🔌 **Any MCP client** — works with Claude Desktop, Hermes, Continue, or any MCP-compatible agent
+- 🐳 **Docker-ready** — official Dockerfile for containerized deployments
+- 📊 **Built-in analytics** — stats by project, priority, and status; effort and sprint tracking in `project-mgmt`
+
+---
 
 ## 📚 Documentation
 
-Start with the **[Documentation Index](docs/INDEX.md)** for a complete navigation guide organized by audience and topic.
+| For | Start here |
+|---|---|
+| First install | **[Getting Started](docs/getting-started/index.md)** |
+| 5-minute walkthrough | **[Quick Start guide](docs/getting-started/getting-started.md)** |
+| Custom workflows | **[Profile System](docs/user-guides/profiles/profile-system.md)** |
+| All profiles reference | **[Profile Reference](docs/user-guides/profiles/reference/)** |
+| Tools & resources API | **[API Reference](docs/api-reference/index.md)** |
+| Config & CLI flags | **[Configuration](docs/getting-started/configuration.md)** |
+| Docker / from source | **[Deployment](docs/deployment/build-from-source.md)** |
+| Contributing | **[Contributing](docs/developer/contributing.md)** |
 
-| Section | For |
-|---------|-----|
-| Agent configuration | Consult your agent's MCP documentation |
-| **[Getting Started](docs/getting-started/index.md)** | Quick installation and setup |
-| **[Quick Start](docs/getting-started/getting-started.md)** | 5-minute walkthrough |
-| **[API Reference](docs/api-reference/index.md)** | Tools, resources, and data models |
-| **[Profile System](docs/user-guides/profiles/profile-system.md)** | Creating custom workflows |
-| **[Architecture](docs/developer/architecture.md)** | System design and module organization |
-| **[Configuration](docs/getting-started/configuration.md)** | Environment variables and setup |
-| **[Deployment](docs/deployment/build-from-source.md)** | Building and running TaskMajor |
-| **[Contributing](docs/developer/contributing.md)** | Development guidelines & pull requests |
-| **[System Internals](doc_agents/INDEX.md)** | For agents and system developers |
-
-## Debugging
-```
-fastmcp dev inspector run_dev.py
-```
+---
 
 ## 🌐 Community
 
@@ -82,18 +130,8 @@ fastmcp dev inspector run_dev.py
 
 ## 📄 License
 
-MIT License — See [LICENSE](https://github.com/sznicolas/taskmajor/blob/main/LICENSE) for details.
+MIT — see [LICENSE](LICENSE)
 
 ---
 
-## 🏗 Acknowledgments
-
-Built with:
-
-- **[FastMCP](https://github.com/jlowin/fastmcp)** — Modern MCP framework
-- **[pytaskwarrior](https://github.com/sznicolas/pytaskwarrior)** — Python bindings for TaskWarrior / TaskChampion
-- **[taskchampion3-py-dev](https://pypi.org/project/taskchampion3-py-dev/)** — Embedded TaskChampion engine (PyO3/Rust, no external binary needed)
-- **[Pydantic](https://docs.pydantic.dev/)** — Data validation
-- **[OpenTelemetry](https://opentelemetry.io/)** — Observability
-
----
+Built with [FastMCP](https://github.com/jlowin/fastmcp) · [pytaskwarrior](https://github.com/sznicolas/pytaskwarrior) · [TaskChampion](https://pypi.org/project/taskchampion3-py-dev/) · [Pydantic](https://docs.pydantic.dev/)
