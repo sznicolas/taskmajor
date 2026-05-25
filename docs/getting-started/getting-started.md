@@ -88,5 +88,8 @@ Check `.env` paths have read/write permissions
 
 ## Learn More
 
-- [Configuration](configuration.md) — Advanced settings
-- [API Reference](../api-reference/index.md) — Complete documentation
+- [Installation Options](index.md) — pip, uv, Docker, source
+- [Configuration](configuration.md) — Advanced settings and workspace setup
+- [CLI Reference](../CLI_USAGE.md) — Full command-line options
+- [Profile System](../user-guides/profiles/profile-system.md) — Customize workflows
+- [API Reference](../api-reference/index.md) — Complete tools and resources documentation

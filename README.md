@@ -21,7 +21,7 @@ Ask your assistant:
 
 ## Why TaskMajor?
 TaskWarrior is powerful but CLI-only. TaskMajor gives AI agents native access to its engine, and the profile system lets you shape the interaction model to match your methodology rather than the other way around.
-Behind this sits [**TaskWarrior**](https://taskwarrior.org)—a remarkably flexible, battle-tested task engine. It runs locally, stores plain text, and bends to almost any organizational style. TaskMajor builds on that foundation and adds its own layer of adaptability: the **profile system**. Each profile defines a unique contract of exposed tools, views, and behaviors—turning TaskMajor into anything from a simple to-do list to a full GTD system or a multi-agent coordination hub. Explore the [built-in profiles](docs/user-guides/profiles/README.md) or learn how to compose and extend them in the [profile documentation](docs/user-guides/profiles/profile-system.md).
+Behind this sits [**TaskWarrior**](https://taskwarrior.org)—a remarkably flexible, battle-tested task engine. It runs locally, stores plain text, and bends to almost any organizational style. TaskMajor builds on that foundation and adds its own layer of adaptability: the **profile system**. Each profile defines a unique contract of exposed tools, views, and behaviors—turning TaskMajor into anything from a simple to-do list to a full GTD system or a multi-agent coordination hub. Explore the [built-in profiles](docs/user-guides/profiles/reference/) or learn how to compose and extend them in the [profile documentation](docs/user-guides/profiles/profile-system.md).
 
 Ready to transform your task management? Jump straight into the [Quick Start](#quick-start) to get running in minutes.
 
@@ -42,7 +42,7 @@ The server starts at `http://localhost:8888`. Point your AI agent at it.
 
 - 📦 **[Installation options](docs/getting-started/index.md)** — uv, Docker, from source
 - ⚙️ **[Configuration & CLI](docs/CLI_USAGE.md)** — workspace dir (`-c`), config file, all flags
-- 🎭 **[Profiles](docs/user-guides/profiles/README.md)** — GTD, project management, or your own workflow
+- 🎭 **[Profiles](docs/user-guides/profiles/reference/)** — GTD, project management, or your own workflow
 
   ```bash
   taskmajor --profile standard      # default: task CRUD + agenda
@@ -53,17 +53,20 @@ The server starts at `http://localhost:8888`. Point your AI agent at it.
 
 ## 📚 Documentation
 
+Start with the **[Documentation Index](docs/INDEX.md)** for a complete navigation guide organized by audience and topic.
+
 | Section | For |
 |---------|-----|
 | Agent configuration | Consult your agent's MCP documentation |
-| **[Getting Started](docs/getting-started/index.md)** | DevOps / Deployment |
-| **[API Reference](docs/api-reference/index.md)** | Developers / Integrators |
-| **[Architecture](docs/developer/architecture.md)** | System design and concepts |
+| **[Getting Started](docs/getting-started/index.md)** | Quick installation and setup |
+| **[Quick Start](docs/getting-started/getting-started.md)** | 5-minute walkthrough |
+| **[API Reference](docs/api-reference/index.md)** | Tools, resources, and data models |
+| **[Profile System](docs/user-guides/profiles/profile-system.md)** | Creating custom workflows |
+| **[Architecture](docs/developer/architecture.md)** | System design and module organization |
 | **[Configuration](docs/getting-started/configuration.md)** | Environment variables and setup |
-| **[Profiles](docs/user-guides/profiles/README.md)** | Workflow methodologies & custom profiles |
-| **[Docker: Custom Profiles](docs/deployment/docker-custom-profile.md)** | Mount profiles without overwriting built-ins |
-| **[Troubleshooting](issues)** | Common issues and solutions |
+| **[Deployment](docs/deployment/build-from-source.md)** | Building and running TaskMajor |
 | **[Contributing](docs/developer/contributing.md)** | Development guidelines & pull requests |
+| **[System Internals](doc_agents/INDEX.md)** | For agents and system developers |
 
 ## Debugging
 ```
@@ -72,14 +75,14 @@ fastmcp dev inspector run_dev.py
 
 ## 🌐 Community
 
-- **Issues & Features:** [GitHub Issues](issues)
-- **Discussions:** [GitHub Discussions](discussions)
+- **Issues & Features:** [GitHub Issues](https://github.com/sznicolas/taskmajor/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/sznicolas/taskmajor/discussions)
 
 ---
 
 ## 📄 License
 
-MIT License — See [LICENSE](blob/main/LICENSE) for details.
+MIT License — See [LICENSE](https://github.com/sznicolas/taskmajor/blob/main/LICENSE) for details.
 
 ---
 

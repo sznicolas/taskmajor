@@ -2,9 +2,9 @@
 
 ## Server & transport
 
-See `doc_agents/AGENT_CONFIGURATION.md` for server transport configuration, CLI flags, and examples (stdio vs network transports and their behaviors).
+See [Agent Configuration](AGENT_CONFIGURATION.md) for server transport configuration, CLI flags, and examples (stdio vs network transports and their behaviors).
 
-Only tools declared in the active profile's `tools` whitelist are registered. Tools not in the whitelist are not exposed to the agent.
+Only tools declared in the active profile's `tools` whitelist are registered. Tools not in the whitelist are not exposed to the agent. See [Architectural Decisions - ADR-002](ADRs.md#adr-002-tool-whitelisting-per-profile) for the design rationale and [Profiles](PROFILES.md) for manifest syntax.
 
 Source: `taskmajor/mcp/tools/`
 
@@ -81,3 +81,12 @@ Resources are declared in profile manifests and registered dynamically. URIs bel
 
 Productivity profile adds: `taskmajor://dashboard/overview`, `taskmajor://review/daily`, `taskmajor://review/weekly`  
 Project-mgmt profile adds: `taskmajor://roadmap/sprint`, `taskmajor://analytics/effort`, `taskmajor://queue/blockers`
+
+---
+
+## See Also
+
+- [Profiles](PROFILES.md) — how to declare and whitelist tools/resources in manifest.yaml
+- [Architecture](ARCHITECTURE.md) — tool/resource registration flow, ProfileManager, ResourceMapper
+- [Agent Configuration](AGENT_CONFIGURATION.md) — server transport setup and CLI integration
+- [Dependencies](DEPENDENCIES.md) — pytaskwarrior integration, tool implementation details

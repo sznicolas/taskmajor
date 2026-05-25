@@ -296,3 +296,14 @@ python3 tools/simulate_profiles.py --profiles project-mgmt
 ```
 
 For composition semantics, examples, and contributor checklist see the Profile composition rules page linked above.
+
+---
+
+## See Also
+
+- [Installation Guide](../../getting-started/index.md) — Getting TaskMajor running
+- [CLI Reference](../../CLI_USAGE.md) — Command-line flags for profile selection
+- [Configuration Guide](../../getting-started/configuration.md) — Workspace setup and config.yaml
+- [Profile Composition Rules](../../developer/profile-composition.md) — Advanced composition, overrides, merging
+- [API Reference](../../api-reference/index.md) — Tools and resources for profile manifests
+- [Built-in Profile References](reference/) — Details on base, minimal, standard, productivity, project-mgmt

@@ -54,6 +54,8 @@ TaskMajor uses Python's standard `logging` module. Two handlers are attached to 
 
 ## See Also
 
-- `→ doc_agents/PROFILES.md` — profile system detail
-- `→ doc_agents/MCP_INTERFACE.md` — tools and resources catalog
-- `→ doc_agents/DEPENDENCIES.md` — pytaskwarrior boundary
+- [Profiles](PROFILES.md) — profile system detail, inheritance chains, manifest structure
+- [MCP Interface](MCP_INTERFACE.md) — tools and resources catalog, whitelisting
+- [Dependencies](DEPENDENCIES.md) — pytaskwarrior boundary and adapter details
+- [Agent Configuration](AGENT_CONFIGURATION.md) — server transport setup, CLI flags
+- [Architectural Decisions](ADRs.md) — design rationale (profiles, tool whitelisting, thread safety)

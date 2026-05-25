@@ -123,6 +123,12 @@ Skills are not yet formalized as a separate construct — they live as instructi
 
 Child profiles can override or merge parent resources using `merge: true`. URI uniqueness is validated across the full profile chain at startup.
 
+## See Also
+
+- [Architecture](ARCHITECTURE.md) — how profiles integrate into the system, initialization flow
+- [Architectural Decisions](ADRs.md) — ADR-001 (profile inheritance), ADR-002 (tool whitelisting)
+- [MCP Interface](MCP_INTERFACE.md) — tools and resources that profiles declare and whitelist
+
 ## Updating This Doc
 
 Update this file when:

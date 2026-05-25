@@ -321,12 +321,11 @@ server {
 
 - [Configuration](../getting-started/configuration.md) — Customize with environment variables
 - [Observability](../developer/observability.md) — Enable tracing and monitoring
-- [Docker Alternative](docker.md) — If you change your mind about containers
-- [Troubleshooting](https://github.com/yourusername/taskmajor/issues) — Common issues
+- [Contributing](../developer/contributing.md) — Development guidelines
 
----
+## See Also
 
-## Support
-
-- **Issue with build?** [Report it](https://github.com/yourusername/taskmajor/issues)
-- **Want to contribute?** See [Contributing](../developer/contributing.md)
+- [Installation Guide](../getting-started/index.md) — Other installation methods
+- [Configuration](../getting-started/configuration.md) — YAML configuration and environment setup
+- [Profile System](../user-guides/profiles/profile-system.md) — Customize behavior through profiles
+- [Observability](../developer/observability.md) — Enable tracing and monitoring

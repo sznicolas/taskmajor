@@ -44,3 +44,12 @@ Key decisions that should not be reopened without strong justification. Each ent
 **Why:** FastMCP provides decorator-based tool and resource registration, handles protocol details, and reduces boilerplate. The low-level SDK would require manual message routing and schema management.
 
 **Ruled out:** Official MCP Python SDK (low-level) — too much protocol-layer work for no benefit at this project scale. Custom HTTP implementation — no justification given FastMCP's maturity.
+
+---
+
+## See Also
+
+- [Profiles](PROFILES.md) — implementation of ADR-001 (composable inheritance) and ADR-002 (tool whitelisting)
+- [Architecture](ARCHITECTURE.md) — integration of the decisions described here, module organization
+- [MCP Interface](MCP_INTERFACE.md) — tools and resources subject to ADR-002 whitelisting
+- [Dependencies](DEPENDENCIES.md) — ADR-004 implementation details (TaskWarriorProxy, thread safety)

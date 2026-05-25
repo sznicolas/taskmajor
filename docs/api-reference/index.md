@@ -484,6 +484,7 @@ for task in review_tasks:
 
 ## See Also
 
-- [Configuration](../getting-started/configuration.md) — Environment setup
-- [Resources](resources.md) — Detailed resource specs
-- [Tools](tools.md) — Detailed tool specs
+- [Quick Start Guide](../getting-started/getting-started.md) — 5-minute walkthrough
+- [Profile System](../user-guides/profiles/profile-system.md) — Declaring resources and tools in profiles
+- [CLI Reference](../CLI_USAGE.md) — Command-line configuration
+- [Developer Architecture](../developer/architecture.md) — How tools and resources are implemented

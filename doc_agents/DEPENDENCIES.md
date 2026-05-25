@@ -30,3 +30,12 @@ Config access via `taskwarrior_client.config_store` — notably `config_store.se
 **Note (pytaskwarrior 3.0+):** `context_service` and `uda_service` sub-objects have been **removed** from `TaskWarrior`. Use the façade methods directly (`tw.define_context()`, `tw.get_contexts()`, `tw.define_uda()`, etc.). TaskMajor uses only the façade methods.
 
 **TaskConfigService** (`domains/taskwarrior/task_config.py`) wraps the client to provide a stable interface for configuration operations (timezone, UDAs, contexts, sync).
+
+---
+
+## See Also
+
+- [MCP Interface](MCP_INTERFACE.md) — tools that rely on pytaskwarrior methods
+- [Profiles](PROFILES.md) — declaring UDAs and contexts in profile manifests
+- [Architecture](ARCHITECTURE.md) — TaskWarriorProxy and system initialization
+- [Architectural Decisions - ADR-004](ADRs.md#adr-004-taskwarriorproxy-for-pyo3-thread-affinity) — thread safety rationale
