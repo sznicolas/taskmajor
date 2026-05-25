@@ -368,4 +368,3 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
 async def main():
     """Main entry point for the TaskMajor server."""
     await start_mcp()
-
