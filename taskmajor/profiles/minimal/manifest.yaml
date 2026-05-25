@@ -10,7 +10,7 @@
 #   - Provides resources for existing values, pending tasks, and inbox
 #
 # What this profile intentionally omits:
-#   - UDAs, prompts — added only when a real workflow requires them
+#   - Profile-specific UDAs or prompts — it keeps only inherited workflow guidance
 #
 author: TaskMajor Team
 name: minimal

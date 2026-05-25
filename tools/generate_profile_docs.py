@@ -324,7 +324,6 @@ def update_mkdocs_configuration(
             {
                 title: [
                     {"README": f"user-guides/profiles/reference/{name}/README.md"},
-                    {"Debug": f"user-guides/profiles/reference/{name}/instructions/debug.md"},
                 ]
             }
         )
@@ -403,7 +402,7 @@ def update_mkdocs_configuration(
 def build_profile_doc_artifacts(
     sim, ctx, *, regen_cmd: str | None = None
 ) -> dict[str, str]:
-    """Build README.md and instructions/debug.md for a profile using simulate_profiles APIs.
+    """Build README.md for a profile using simulate_profiles APIs.
 
     sim: the simulate_profiles module object
     ctx: ProfileContext from sim.load_profile_context
@@ -413,15 +412,7 @@ def build_profile_doc_artifacts(
         regen_cmd = "python tools/generate_profile_docs.py"
 
     report_md = sim.render_profile_report(ctx)
-    instr_md = sim.generate_instructions_content(ctx, include_debug=True)
-
-    lines = instr_md.splitlines()
-    non_debug_lines = [ln for ln in lines if not ln.strip().startswith("🔍")]
-    debug_lines = [ln for ln in lines if ln.strip().startswith("🔍")]
-
-    # preserve the visual marker. No cleaning of debug lines is performed.
-    non_debug_md = "\n".join(non_debug_lines).strip()
-    debug_md = "\n".join(debug_lines).strip()
+    instr_md = sim.generate_instructions_content(ctx, include_debug=False)
 
     profile_header = "<!-- AUTO-GENERATED - Do not edit manually -->\n\n"
     profile_header += "> **AUTO-GENERATED - Do not edit manually**\n\n"
@@ -431,26 +422,9 @@ def build_profile_doc_artifacts(
     nav_link = "[← Back to profile overview](../../profile-system.md)\n\n"
 
     profile_readme = profile_header + nav_link + report_md + "\n---\n\n## Instructions\n\n"
-    if non_debug_md:
-        profile_readme += non_debug_md + "\n\n"
-    profile_readme += "[View debug instructions](instructions/debug.md)\n"
+    profile_readme += instr_md
 
-    debug_header = "<!-- DEBUG - fragments prefixed with 🔍 - not sent via MCP -->\n\n"
-    if debug_md:
-        # Choose a fence longer than any backtick run found in the content to avoid
-        # prematurely closing the fenced code block if the content contains backticks.
-        import re
-
-        runs = re.findall(r"`+", debug_md)
-        max_run = max((len(r) for r in runs), default=0)
-        # Use at least 3 backticks for the fence to be widely compatible with Markdown
-        fence_len = max(3, max_run + 1)
-        fence = "`" * fence_len
-        debug_content = debug_header + f"{fence}text\n" + debug_md + f"\n{fence}\n"
-    else:
-        debug_content = debug_header + "\n"
-
-    return {"README.md": profile_readme, "instructions/debug.md": debug_content}
+    return {"README.md": profile_readme}
 
 
 def main(argv: list[str] | None = None) -> int:

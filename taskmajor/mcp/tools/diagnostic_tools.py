@@ -32,18 +32,8 @@ def register_diagnostic_tools(
         @mcp.tool
         def report_error(tool_name: str, parameters: dict[str, Any], error: str) -> dict[str, Any]:
             """
-            Report an error encountered while using a tool.
-
-            Call this whenever a tool returns an unexpected error or behaves
-            incorrectly, so the issue can be investigated.
-
-            Args:
-                tool_name:  Name of the tool that failed (e.g. "add_task").
-                parameters: The exact arguments that were passed to the tool.
-                error:      The error message or unexpected response received.
-
-            Returns:
-                Confirmation that the error has been logged.
+            [ALWAYS] Log unexpected tool failures with exact args and error text.
+            Prompt: error_reporting.
             """
             try:
                 entry = error_log.append(tool_name, parameters, error)

@@ -52,17 +52,8 @@ def register_date_tools(
         @mcp.tool
         def resolve_date(expression: str) -> dict[str, Any]:
             """
-            Resolve a TaskWarrior date expression to an ISO datetime string.
-
-            Use this to preview what a date expression means before passing it
-            to add_task or update_task. Examples: 'eom', 'friday', 'today+17h',
-            'now+3d', 'P2W'.
-
-            Args:
-                expression: Any TaskWarrior date expression or synonym.
-
-            Returns:
-                dict with 'resolved' (ISO string), 'date', 'time', and optional 'warning'.
+            [ALWAYS] Resolve any add/update date before saving; catches risky syntax.
+            Prompt: date_syntax.
             """
             warning = None
 
@@ -105,16 +96,8 @@ def register_date_tools(
         @mcp.tool
         def validate_date(expression: str) -> dict[str, Any]:
             """
-            Check whether a string is a valid TaskWarrior date expression.
-
-            Always validate user-supplied dates before passing them to add_task
-            or update_task to avoid silent failures.
-
-            Args:
-                expression: The date string to validate.
-
-            Returns:
-                dict with 'valid' (bool), 'expression', and optional 'warning'.
+            [ALWAYS] Validate user-supplied dates before add/update.
+            Prompt: date_syntax.
             """
             warning = None
 

@@ -47,11 +47,13 @@ Each child inherits and extends its parent. Instructions and prompts accumulate 
 
 | Profile | Extends | Purpose |
 |---|---|---|
-| `base` | — | Minimal CRUD: add/update/delete/query tasks |
+| `base` | — | Minimal CRUD plus shared capture workflow prompt |
 | `minimal` | base | Same as base, explicit minimal scope |
-| `standard` | base | Universal: adds stats, date tools, contexts, metadata, agenda/roadmap resources |
-| `productivity` | standard | GTD-inspired: adds UDAs, daily/weekly review prompts and resources |
+| `standard` | base | Universal: adds stats, date tools, metadata, and prompt guides for dates/org/reviews/sync |
+| `productivity` | standard | GTD-inspired: adds UDAs, a prompt library for capture/organization/reviews, and daily/weekly review resources |
 | `project-mgmt` | standard | Advanced PM: adds sprint planning, effort analytics, blockers queue |
+
+Shared built-in prompt names now include: `capture_workflow`, `organization_guide`, `date_syntax`, `context_tags`, `review_workflow`, `sync_workflow`, `error_reporting`, `energy_uda`, plus profile-specific prompts like `daily_review` and `weekly_review`.
 
 ## Profile File Structure
 

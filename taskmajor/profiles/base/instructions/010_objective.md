@@ -1,4 +1,3 @@
-# Base Profile Objective
+# Base Profile
 
-Provide the shared TaskMajor foundation for every profile. Capture tasks quickly, keep triage consistent, and make the next action obvious.
-
+Provide the foundation. Capture quickly, triage consistently, and surface next actions.

@@ -286,13 +286,11 @@ def render_profile_report(ctx: ProfileContext, format: str = "markdown") -> str:
     md.append("")
 
     # Contexts
-    md.append("## Contexts")
-    ctx_rows = [[c["name"], c["profile"]] for c in ctx.contexts]
-    if ctx_rows:
+    if ctx.contexts:
+        ctx_rows = [[c["name"], c["profile"]] for c in ctx.contexts]
+        md.append("## Contexts")
         md.extend(_md_table(["name", "defined_in"], ctx_rows))
-    else:
-        md.append("- None")
-    md.append("")
+        md.append("")
 
     # URI overlaps
     if ctx.overlaps:

@@ -1,24 +1,28 @@
 # Daily Review
 
-Quick review to define the day's focus.
+**CRITICAL: Make decisions, not just counts.** A daily review ends with one clear next action.
 
 ## Steps
-1. `query_tasks(filter="status:pending due.before:now", sort=["due"])` → Overdue tasks.
-2. `query_tasks(filter="status:pending due.before:eod", sort=["priority"])` → Today's tasks.
-3. `get_stats(filters={"project": "Inbox"})` → Count items to triage.
-4. `next_task()` → Main recommendation.
+1. `query_tasks(filters={"status":"pending","due_before":"now"}, sort=["due"])` → overdue items; reschedule, recommit, or delete stale tasks.
+2. `query_tasks(filters={"status":"pending","due_before":"eod"}, sort=["priority","due"])` → today’s work; check capacity and defer anything unrealistic.
+3. `query_tasks(filters={"project":"Inbox","status":"pending"})` → triage the Inbox.
+4. If tasks expose `energy`, prefer tasks that match the user’s current capacity.
+5. `next_task()` → candidate recommendation; override it when overdue reality or energy fit says otherwise.
 
 ## Output Format
-📅 Daily Review — {date}
+📅 OVERDUE
+• {description} — {decision}
 
-🔴 OVERDUE ({count})
-• {description} (Project: {project})
+📋 TODAY
+• {description}
+• Capacity: {note}
 
-📋 TODAY ({count})
-• {time} — {description} [Appointment]
-• {description} (Priority: {priority})
+📥 INBOX
+• {count} items awaiting triage
 
-📥 INBOX ({count})
-{count} items awaiting triage.
+💡 NEXT
+• {description} — {why_now}
 
-💡 NEXT ACTION: {description}
+Example: “3 overdue tasks; rescheduled 2, deleted 1. Today is full, so the next action is the 10-minute low-energy phone call.”
+
+See tool: `next_task`

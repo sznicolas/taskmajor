@@ -36,12 +36,11 @@ Lightweight demo for testing and onboarding. Captures tasks, reuses existing met
 | get_tags | minimal |
 
 ## Prompts
-- None
+| name | source_profile |
+|---|---|
+| capture_workflow | base |
 
 ## UDAs
-- None
-
-## Contexts
 - None
 
 ## Resources:
@@ -80,14 +79,3 @@ Stay lightweight: capture tasks fast, keep triage shallow, and avoid extra workf
 - Emojis are supported and welcome.
 - Preserve the user's language and formatting as written.
 - Build task text directly; do not route it through shell escaping.
-
----
-## 🔍 Debug fragments (not sent via MCP)
-
-### 🔍 minimal/instructions/010_objective.md
-
-### 🔍 minimal/instructions/020_workflow.md
-
-### 🔍 base/instructions/040_text_quality.md
-
-[View debug instructions](instructions/debug.md)
