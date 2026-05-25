@@ -1,6 +1,6 @@
 # TaskMajor — Tailored MCP Workflows for AI Agents
 
-[![CI Tests](https://github.com/nschmeltz/taskmajor/workflows/CI/badge.svg)](https://github.com/nschmeltz/taskmajor/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/sznicolas/taskmajor/branch/main/graph/badge.svg)](https://codecov.io/gh/sznicolas/taskmajor)
 [![Coverage Status](https://img.shields.io/badge/coverage-90%25-brightgreen)](docs/TESTING.md#coverage)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blueviolet)](#mcp-model-context-protocol)
@@ -62,7 +62,7 @@ The server starts at `http://localhost:8888`. Point your AI agent at it.
 | **[Configuration](docs/getting-started/configuration.md)** | Environment variables and setup |
 | **[Profiles](docs/user-guides/profiles/README.md)** | Workflow methodologies & custom profiles |
 | **[Docker: Custom Profiles](docs/deployment/docker-custom-profile.md)** | Mount profiles without overwriting built-ins |
-| **[Troubleshooting](https://github.com/nschmeltz/taskmajor/issues)** | Common issues and solutions |
+| **[Troubleshooting](issues)** | Common issues and solutions |
 | **[Contributing](docs/developer/contributing.md)** | Development guidelines & pull requests |
 
 ## Debugging
@@ -72,14 +72,14 @@ fastmcp dev inspector run_dev.py
 
 ## 🌐 Community
 
-- **Issues & Features:** [GitHub Issues](https://github.com/nschmeltz/taskmajor/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/nschmeltz/taskmajor/discussions)
+- **Issues & Features:** [GitHub Issues](issues)
+- **Discussions:** [GitHub Discussions](discussions)
 
 ---
 
 ## 📄 License
 
-MIT License — See [LICENSE](https://github.com/nschmeltz/taskmajor/blob/main/LICENSE) for details.
+MIT License — See [LICENSE](blob/main/LICENSE) for details.
 
 ---
 

@@ -901,7 +901,7 @@ uv run pytest --cov=taskmajor --cov-report=xml --cov-report=html
 
 **View results:** 
 - Coverage report: Click "Coverage" artifact in Actions tab
-- Online badge: https://codecov.io/gh/nschmeltz/taskmajor
+- Online badge: https://codecov.io/gh/sznicolas/taskmajor
 
 #### 3. **Lint Job**
 Checks code style and type hints:
