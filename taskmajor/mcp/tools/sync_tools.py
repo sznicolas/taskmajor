@@ -41,14 +41,9 @@ def register_sync_tools(
 
         @mcp.tool
         def sync() -> dict[str, Any]:
-            """Synchronize TaskWarrior tasks with the configured sync server.
-
-            Triggers an immediate sync and returns the result. Use this after
-            making changes you want pushed immediately, or to pull remote updates
-            without waiting for the next scheduled sync.
-
-            Returns:
-                Confirmation message with status.
+            """
+            [CRITICAL][MANUAL ONLY] Sync only after user confirmation; never auto-call.
+            Prompt: sync_workflow.
             """
             return _run_sync()
 
@@ -56,13 +51,9 @@ def register_sync_tools(
 
         @mcp.tool
         def force_sync() -> dict[str, Any]:
-            """Force an immediate TaskWarrior synchronization.
-
-            Useful when you want to push local changes to the sync server or
-            pull remote changes without waiting for the next scheduled sync.
-
-            Returns:
-                Confirmation message with status.
+            """
+            [CRITICAL][MANUAL ONLY] Alias of sync; use only after user confirmation.
+            Prompt: sync_workflow.
             """
             return _run_sync()
 
@@ -70,10 +61,8 @@ def register_sync_tools(
 
         @mcp.tool
         def sync_status() -> dict[str, Any]:
-            """Return the current synchronization health status.
-
-            Returns:
-                Dict with: mode, running, interval_seconds, last_sync (ISO 8601
-                or null), consecutive_failures, last_error, sync_configured.
+            """
+            [ALWAYS] Check sync health and configuration before any manual sync.
+            Prompt: sync_workflow.
             """
             return sync_engine.health

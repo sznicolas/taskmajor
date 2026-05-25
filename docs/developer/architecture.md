@@ -275,6 +275,24 @@ Errors are captured in `domains/observability/agent_error_log.py`:
 ```python
 from taskmajor.domains.taskwarrior import config
 print(config.server_port)
+print(config.sync.mode)  # "periodic" | "manual"
+```
+
+### `domains/sync/sync_engine.py`
+**Automatic TaskWarrior synchronization**, independent of `TaskWarriorProxy`.
+
+- Routes sync calls through `TaskWarriorProxy` (thread-safe).
+- `periodic` mode: recurring `threading.Timer` every `interval_seconds`.
+- `manual` mode: no timer; sync triggered via `force_sync` MCP tool.
+- `is_sync_configured()` guard: silently skips sync when TaskWarrior has no server configured.
+- `SyncHealth` tracks `last_sync`, `consecutive_failures`, `last_error`.
+
+```python
+engine = SyncEngine(tw_proxy, cfg.sync.model_dump())
+engine.start()
+engine.force_sync()
+engine.health  # {"mode": ..., "last_sync": ..., ...}
+engine.stop()  # performs final sync if on_exit=True
 ```
 
 ### `domains/profiles/profile_manager.py`
@@ -297,11 +315,9 @@ manifests = pm.load_all()  # [parent, child]
 ### `bootstrap/core.py`
 **MCP server factory and profile orchestrator**.
 
-- Loads profile chain BEFORE creating TaskService
-- Extracts review config from profile for TaskService initialization
-- Registers static resources (4 always-on resources)
-- Applies profile components dynamically (UDAs, contexts, prompts, resources)
-- Entry point for the application
+- `resolve_sync_config(sync_cfg, args)` — merges YAML `SyncConfig` with CLI overrides; `--no-sync` always wins.
+- `create_mcp()` — full initialization sequence (see below).
+- `start_mcp()` — parses sync CLI flags, calls `resolve_sync_config`, then `create_mcp`.
 
 ```python
 from taskmajor.bootstrap import create_mcp
@@ -356,16 +372,15 @@ mcp, task_service, error_log = create_mcp()
 Registers all resources, tools, prompts, and templates:
 
 ```python
-def register_all(mcp: FastMCP, task_service: TaskService, error_log: AgentErrorLog):
-    # Register resources
+def register_all(mcp, task_service, error_log, tool_whitelist=None, sync_engine=None):
+    register_tools(mcp, task_service, error_log,
+                   tool_whitelist=tool_whitelist,
+                   sync_engine=sync_engine)  # sync_engine=None → no sync tools
     register_resources(mcp, task_service, error_log)
-    
-    # Register tools
-    register_tools(mcp, task_service, error_log)
-    
-    # Register prompts (optional)
-    register_prompts(mcp, task_service)
+    register_templates(mcp, task_service)
 ```
+
+Sync tools (`force_sync`, `sync_status`) are registered only when `sync_engine` is not `None` (i.e., when a sync backend is configured).
 
 ## Resources
 
@@ -423,6 +438,10 @@ Each resource specifies a `backend.function` (e.g. `query_tasks`, `get_stats`) a
 - `set_context(name)`
 - `unset_context()`
 
+### Sync *(registered only when a sync backend is configured)*
+- `force_sync()` — trigger immediate TaskWarrior synchronization
+- `sync_status()` — return health snapshot (mode, last\_sync, consecutive\_failures, sync\_configured)
+
 ## Data Flow
 
 ```
@@ -436,6 +455,8 @@ MCP Component Registry (taskmajor.mcp)
     └── Prompts (agent instructions)
     ↓
 Task Service (taskmajor.domains.tasks.task_service)
+    ↓
+TaskWarriorProxy (utils/taskwarrior_proxy.py)   ←── SyncEngine (periodic timer)
     ↓
 TaskWarrior (pytaskwarrior)
     ↓
@@ -456,3 +477,11 @@ Errors are captured in `domains/observability/agent_error_log.py`:
 - Tool failures logged with context
 - Errors accessible via `taskmajor://debug/errors` resource
 - Traces available via OpenTelemetry when enabled
+
+## See Also
+
+- [MCP Components](mcp-components.md) — Full auto-generated tool and resource reference
+- [Profile Composition](profile-composition.md) — Profile loading rules and extends chain
+- [Observability](observability.md) — OpenTelemetry setup and signal details
+- [API Reference](../api-reference/index.md) — Public-facing tools and resources
+

@@ -157,6 +157,25 @@ class TaskMajorConfig(BaseModel):
         cfg = cls.model_validate(data)
         # store the path used to load the configuration
         cfg.config_file = str(config_file)
+
+        # Normalize relative path fields to be resolved relative to the package project_root.
+        # This ensures package-relative values like "taskmajor/profiles" point to the installed package dir.
+        path_fields = ["profiles_dir", "extra_profiles_dir", "taskdata", "agent_errors_path", "taskrc"]
+        for field in path_fields:
+            val: str | None = getattr(cfg, field, None)
+            if not val:
+                continue
+            p = Path(val)
+            if not p.is_absolute():
+                # If the path repeats the package name (e.g. "taskmajor/profiles"), drop the leading segment
+                rel = p
+                parts = p.parts
+                if len(parts) >= 2 and parts[0] == project_root.name:
+                    rel = Path(*parts[1:])
+                resolved = (project_root / rel).resolve()
+                setattr(cfg, field, str(resolved))
+                log.debug("Resolved config.%s from %s to %s", field, val, resolved)
+
         return cfg
 
 

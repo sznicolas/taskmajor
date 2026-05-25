@@ -28,7 +28,12 @@ from taskmajor.domains.taskwarrior.init import init_taskwarrior
 from taskmajor.mcp import register_all
 from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
 
-from .cli import merge_sync_cli_overrides, parse_profile_args, parse_server_args
+from .cli import (
+    merge_sync_cli_overrides,
+    parse_profile_args,
+    parse_server_args,
+    verbosity_to_log_level,
+)
 from .initializers import create_sync_engine, create_taskwarrior_proxy, setup_telemetry
 
 log = logging.getLogger(__name__)
@@ -301,7 +306,11 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
         cfg.server_port = args.server_port
     if args.server_host:
         cfg.server_host = args.server_host
-    if args.log_level:
+    # -v/-vv/-vvv overrides --log-level; --log-level overrides config.
+    verbosity_level = verbosity_to_log_level(getattr(args, "verbosity", 0))
+    if verbosity_level is not None:
+        cfg.log_level = verbosity_level
+    elif args.log_level:
         cfg.log_level = args.log_level
 
     cfg.sync = merge_sync_cli_overrides(cfg.sync, args)
@@ -359,4 +368,3 @@ async def start_mcp(config_override: TaskMajorConfig | None = None) -> None:
 async def main():
     """Main entry point for the TaskMajor server."""
     await start_mcp()
-

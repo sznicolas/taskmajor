@@ -20,6 +20,7 @@ except ImportError:
 from taskwarrior import TaskWarrior
 
 from taskmajor.domains.observability import configure_telemetry, patch_mcp_instrumentation
+from taskmajor.domains.observability.mcp_logging_handler import MCPLoggingHandler
 from taskmajor.domains.taskwarrior.config import SyncConfig
 from taskmajor.utils.taskwarrior_proxy import TaskWarriorProxy
 
@@ -47,6 +48,10 @@ def setup_telemetry(cfg: TaskMajorConfig, mcp: FastMCP) -> None:
     if _HTTPX_INSTRUMENTATION_AVAILABLE:
         HTTPXClientInstrumentor().instrument()
     patch_mcp_instrumentation(mcp)
+
+    # Forward Python log records to the MCP client via protocol notifications.
+    # The handler is a no-op outside an active tool/resource context.
+    logging.getLogger().addHandler(MCPLoggingHandler())
 
     if cfg.taskdata:
         log.info(

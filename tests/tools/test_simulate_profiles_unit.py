@@ -109,6 +109,7 @@ def _make_minimal_ctx(**overrides) -> ProfileContext:
         "contexts": [],
         "overlaps": {},
         "resources": {},
+        "resource_source": {},
         "final_instructions": "Do something.",
         "fragments": [],
     }

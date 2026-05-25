@@ -104,6 +104,9 @@ tw_conf:
 
 `sync` and `sync_status` tools are declared in the `standard` profile (and any profile that extends it). They are only registered when a `SyncEngine` is active (i.e., a backend is configured). If no backend is configured the tools are silently absent — no error.
 
-## See also
-- MCP interface reference: `doc_agents/MCP_INTERFACE.md`
-- Profiles and resources: `doc_agents/PROFILES.md`
+## See Also
+
+- [MCP Interface](MCP_INTERFACE.md) — full tool and resource catalog, including sync tools
+- [Profiles](PROFILES.md) — profile-level tool whitelisting and manifest structure
+- [Architecture](ARCHITECTURE.md) — initialization flow, SyncEngine lifecycle
+- [Dependencies](DEPENDENCIES.md) — pytaskwarrior integration and configuration

@@ -39,5 +39,12 @@ resources:
       params:
         filter: "status:pending due.before:now+7d"
 prompts:
+  - help
+  - date_syntax
+  - context_tags
+  - energy_uda
+  - organization_guide
+  - capture_workflow
+  - sync_workflow
   - daily_review
   - weekly_review

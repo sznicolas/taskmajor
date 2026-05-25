@@ -300,3 +300,12 @@ Profile resources use these TaskService backend functions (ALLOWED_BACKENDS):
   backend:
     function: get_udas
   ```
+
+---
+
+## See Also
+
+- [API Reference Index](index.md) — Overview of all resources, tools, and prompts
+- [Tools](tools.md) — Callable operations for task management and configuration
+- [Profile System](../user-guides/profiles/profile-system.md) — Declaring custom resources in manifest.yaml
+- [Quick Start Guide](../getting-started/getting-started.md) — Common resource usage patterns

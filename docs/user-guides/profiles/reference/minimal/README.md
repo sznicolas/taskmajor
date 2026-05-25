@@ -36,22 +36,21 @@ Lightweight demo for testing and onboarding. Captures tasks, reuses existing met
 | get_tags | minimal |
 
 ## Prompts
-- None
+| name | source_profile |
+|---|---|
+| capture_workflow | base |
 
 ## UDAs
-- None
-
-## Contexts
 - None
 
 ## Resources:
 | URI | backend.function | params | name | source |
 |---|---|---|---|---|
-| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks |  |
-| taskmajor://metadata/projects | get_projects | {} | Projects |  |
-| taskmajor://metadata/tags | get_tags | {} | Tags |  |
-| taskmajor://roadmap/project | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "project"} | Tasks by Project |  |
-| taskmajor://queue/unsorted | query_tasks | {"filter": "status:pending project:", "sort": ["urgency"]} | Unsorted Queue |  |
+| taskmajor://tasks/pending | query_tasks | {"filter": "status:pending", "sort": ["urgency"]} | Pending Tasks | base |
+| taskmajor://metadata/projects | get_projects | {} | Projects | minimal |
+| taskmajor://metadata/tags | get_tags | {} | Tags | minimal |
+| taskmajor://roadmap/project | get_tasks_by_scope | {"filters": {"status": "pending"}, "scope": "project"} | Tasks by Project | minimal |
+| taskmajor://queue/unsorted | query_tasks | {"filter": "status:pending project:", "sort": ["urgency"]} | Unsorted Queue | minimal |
 
 ---
 
@@ -80,14 +79,3 @@ Stay lightweight: capture tasks fast, keep triage shallow, and avoid extra workf
 - Emojis are supported and welcome.
 - Preserve the user's language and formatting as written.
 - Build task text directly; do not route it through shell escaping.
-
----
-## 🔍 Debug fragments (not sent via MCP)
-
-### 🔍 minimal/instructions/010_objective.md
-
-### 🔍 minimal/instructions/020_workflow.md
-
-### 🔍 base/instructions/040_text_quality.md
-
-[View debug instructions](instructions/debug.md)

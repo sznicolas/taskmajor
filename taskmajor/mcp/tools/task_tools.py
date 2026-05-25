@@ -38,24 +38,8 @@ def register_task_tools(
             offset: int = 0,
         ) -> dict[str, Any]:
             """
-            Query tasks with the shared MCP business filters and canonical response shape.
-
-            Args:
-                filters: Supported filters such as project, projects, priority, status,
-                    tags_any, tags_all, due_before, due_after, and text.
-                sort: Sort fields such as due, priority, project, urgency.
-                    Prefix a field with '-' for descending order.
-                limit: Maximum number of tasks to return.
-                offset: Number of matching tasks to skip before returning the page.
-
-            Examples:
-                ```json
-                {
-                  "filters": {"status": "pending", "project": "Work"},
-                  "sort": ["-urgency", "due"],
-                  "limit": 10
-                }
-                ```
+            Search tasks by project, priority, status, due date, or tags; prefer +@ tags over native contexts.
+            Prompts: organization_guide, context_tags.
             """
             try:
                 return ok(task_service.query_tasks(filters=filters, sort=sort, limit=limit, offset=offset))
@@ -69,18 +53,8 @@ def register_task_tools(
         @mcp.tool
         def get_stats(filters: TaskQueryFilters | None = None) -> dict[str, Any]:
             """
-            Aggregate tasks by status, project, priority, and review queue membership.
-
-            Args:
-                filters: Optional filters applied before computing aggregates.
-                    Returns counts by status, project, and priority plus overdue count.
-
-            Examples:
-                ```json
-                {
-                  "filters": {"status": "pending", "project": "Work"}
-                }
-                ```
+            Summarize counts by status, project, and priority for dashboards or reviews.
+            Prompt: review_workflow.
             """
             try:
                 return ok(task_service.get_stats(filters=filters))
@@ -92,17 +66,8 @@ def register_task_tools(
         @mcp.tool
         def next_task(filters: TaskQueryFilters | None = None) -> dict[str, Any]:
             """
-            Return the next recommended actionable task.
-
-            Args:
-                filters: Optional filters to narrow the selection.
-
-            Examples:
-                ```json
-                {
-                  "filters": {"status": "pending"}
-                }
-                ```
+            Pick the next actionable task from pending work; filter when needed.
+            Prompt: capture_workflow.
             """
             try:
                 return ok(task_service.next_task(filters=filters))
@@ -114,17 +79,8 @@ def register_task_tools(
         @mcp.tool
         def get_task(task_id: str) -> dict[str, Any]:
             """
-            Get a single task with full details (depends, annotations, UDAs).
-
-            Args:
-                task_id: The ID or UUID of the task to retrieve
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc"
-                }
-                ```
+            Fetch one task with full details before edit, done, or delete.
+            Prompt: capture_workflow.
             """
             try:
                 task = task_service.taskwarrior_client.get_task(task_id)
@@ -134,18 +90,6 @@ def register_task_tools(
                 return fail(f"Task {task_id} not found", TASK_NOT_FOUND)
 
             serialized = task_service.serialize_task(task)
-
-            entry = getattr(task, "entry", None)
-            modified = getattr(task, "modified", None)
-            if entry is not None and hasattr(entry, "isoformat"):
-                serialized["entry"] = entry.isoformat()
-            else:
-                serialized["entry"] = None
-            if modified is not None and hasattr(modified, "isoformat"):
-                serialized["modified"] = modified.isoformat()
-            else:
-                serialized["modified"] = None
-
             return ok(serialized)
 
     if _allowed("done_task"):
@@ -153,17 +97,8 @@ def register_task_tools(
         @mcp.tool
         def done_task(task_id: str) -> dict[str, Any]:
             """
-            Mark a task as completed.
-
-            Args:
-                task_id: The ID of the task to complete
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc"
-                }
-                ```
+            Mark finished work done; use delete_task only for mistakes or duplicates.
+            Prompt: capture_workflow.
             """
             try:
                 if task_service.complete_task(task_id):
@@ -177,65 +112,8 @@ def register_task_tools(
         @mcp.tool
         def add_task(task_input: TaskInputDTO) -> dict[str, Any]:
             """
-            Add a new task to TaskWarrior.
-
-            IMPORTANT: All task fields must be nested inside the `task_input` object.
-            Do NOT send fields like `priority`, `project`, `due` as top-level parameters.
-
-            Args:
-                task_input: The task input data containing all task fields.
-                    Supported fields:
-                    - description (required): Task description text
-                    - project: Project name (e.g., "Work", "Home", "santé")
-                    - priority: Priority level ("H", "M", "L")
-                    - due: Due date (ISO format like "2026-05-15" or TaskWarrior expressions like "today", "tomorrow", "eod", "now+1d")
-                    - tags: List of tags (e.g., ["+work", "+urgent"])
-                    - depends: List of task UUIDs this task depends on
-                    - annotations: List of annotation objects
-                    - recur: Recurrence period for recurring tasks (string). Examples: 'daily', '2weeks', 'every 3 days'
-                    - udas: Custom UDA fields
-
-            Examples:
-                ```json
-                {
-                  "task_input": {
-                    "description": "Appeler le médecin",
-                    "project": "santé",
-                    "priority": "H",
-                    "due": "2026-05-15"
-                  }
-                }
-                ```
-
-                ```json
-                {
-                  "task_input": {
-                    "description": "Chercher le numéro du docteur Madri",
-                    "project": "santé",
-                    "priority": "M",
-                    "tags": ["+call", "+urgent"],
-                    "due": "today"
-                  }
-                }
-                ```
-
-                ```json
-                {
-                  "task_input": {
-                    "description": "Review API documentation",
-                    "project": "Work.ProjectA",
-                    "priority": "M",
-                    "due": "tomorrow",
-                    "tags": ["+computer", "+review"]
-                  }
-                }
-                ```
-
-            Notes:
-                - Use `project: "Inbox"` for quick capture without organization
-                - Date expressions like "today", "now+1d", "eod" are supported
-                - Recurrence expressions examples: 'daily', '2weeks', 'every 3 days'
-                - Tags should include the '+' prefix (e.g., "+work", not "work")
+            [ALWAYS] Create via task_input; use Inbox if unsure and resolve dates first.
+            Prompt: capture_workflow.
             """
             try:
                 created_task = task_service.add_task(task_input)
@@ -250,50 +128,8 @@ def register_task_tools(
         @mcp.tool
         def update_task(task_id: str, task_input: TaskInputDTO) -> dict[str, Any]:
             """
-            Update an existing task in TaskWarrior.
-
-            IMPORTANT: All task fields must be nested inside the `task_input` object.
-            Do NOT send fields like `priority`, `project`, `due` as top-level parameters.
-
-            Args:
-                task_id: The ID or UUID of the task to update
-                task_input: The updated task data. At least one field must be modified.
-                    Supported fields:
-                    - description: Task description text
-                    - project: Project name
-                    - priority: Priority level ("H", "M", "L")
-                    - due: Due date (ISO format or TaskWarrior expressions)
-                    - tags: List of tags
-                    - depends: List of task UUIDs
-                    - annotations: List of annotation objects
-                    - recur: Recurrence period for recurring tasks (string). Examples: 'daily', '2weeks', 'every 3 days'
-                    - udas: Custom UDA fields
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc",
-                  "task_input": {
-                    "priority": "H",
-                    "due": "tomorrow"
-                  }
-                }
-                ```
-
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc",
-                  "task_input": {
-                    "project": "Work",
-                    "tags": ["+urgent", "+call"]
-                  }
-                }
-                ```
-
-            Notes:
-                - At least one field must be different from current task values
-                - Recurrence expressions examples: 'daily', '2weeks', 'every 3 days'
-                - Use this for both triage (assigning project/priority) and modifications
+            [ALWAYS] Update via task_input; change at least one field and resolve dates first.
+            Prompt: organization_guide.
             """
             try:
                 updated_task = task_service.update_task(task_id, task_input)
@@ -308,17 +144,8 @@ def register_task_tools(
         @mcp.tool
         def delete_task(task_id: str) -> dict[str, Any]:
             """
-            Mark a task as deleted (soft delete).
-
-            Args:
-                task_id: The ID of the task to delete
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc"
-                }
-                ```
+            [CRITICAL] Soft-delete only mistakes or duplicates, not completed work.
+            Prompt: capture_workflow.
             """
             try:
                 if task_service.delete_task(task_id):
@@ -332,17 +159,8 @@ def register_task_tools(
         @mcp.tool
         def start_task(task_id: str) -> dict[str, Any]:
             """
-            Start working on a task (sets start time).
-
-            Args:
-                task_id: The ID of the task to start
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc"
-                }
-                ```
+            Start the one task you are actively doing; stop it when switching.
+            Prompt: capture_workflow.
             """
             try:
                 if task_service.start_task(task_id):
@@ -356,17 +174,8 @@ def register_task_tools(
         @mcp.tool
         def stop_task(task_id: str) -> dict[str, Any]:
             """
-            Stop working on a task (clears start time).
-
-            Args:
-                task_id: The ID of the task to stop
-
-            Examples:
-                ```json
-                {
-                  "task_id": "12345678-1234-1234-1234-123456789abc"
-                }
-                ```
+            Stop the active task when pausing or switching work.
+            Prompt: capture_workflow.
             """
             try:
                 if task_service.stop_task(task_id):
@@ -380,17 +189,8 @@ def register_task_tools(
         @mcp.tool
         def get_projects() -> dict[str, Any]:
             """
-            List all projects currently in use by pending tasks.
-
-            Use this to discover existing projects before creating tasks.
-
-            Examples:
-                ```json
-                {}
-                ```
-
-            Returns:
-                List of project names and total count
+            [ALWAYS] List projects before inventing a new name.
+            Prompt: organization_guide.
             """
             try:
                 return ok(task_service.get_projects())
@@ -402,17 +202,8 @@ def register_task_tools(
         @mcp.tool
         def get_tags() -> dict[str, Any]:
             """
-            List all tags currently in use by pending tasks.
-
-            Use this to discover existing tags before creating tasks.
-
-            Examples:
-                ```json
-                {}
-                ```
-
-            Returns:
-                List of tags (with '+' prefix) and total count
+            [ALWAYS] List tags before inventing one; +@ tags are contexts.
+            Prompt: context_tags.
             """
             try:
                 return ok(task_service.get_tags())
@@ -424,17 +215,8 @@ def register_task_tools(
         @mcp.tool
         def get_udas() -> dict[str, Any]:
             """
-            List all UDAs defined in TaskWarrior configuration.
-
-            Use this to discover available UDAs and their types before using them.
-
-            Examples:
-                ```json
-                {}
-                ```
-
-            Returns:
-                List of UDAs and total count
+            List UDAs before setting custom fields; check whether energy exists.
+            Prompt: energy_uda.
             """
             try:
                 return ok(task_service.get_udas())

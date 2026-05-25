@@ -2,9 +2,9 @@
 
 ## Server & transport
 
-See `doc_agents/AGENT_CONFIGURATION.md` for server transport configuration, CLI flags, and examples (stdio vs network transports and their behaviors).
+See [Agent Configuration](AGENT_CONFIGURATION.md) for server transport configuration, CLI flags, and examples (stdio vs network transports and their behaviors).
 
-Only tools declared in the active profile's `tools` whitelist are registered. Tools not in the whitelist are not exposed to the agent.
+Only tools declared in the active profile's `tools` whitelist are registered. Tools not in the whitelist are not exposed to the agent. See [Architectural Decisions - ADR-002](ADRs.md#adr-002-tool-whitelisting-per-profile) for the design rationale and [Profiles](PROFILES.md) for manifest syntax.
 
 Source: `taskmajor/mcp/tools/`
 
@@ -13,15 +13,15 @@ Source: `taskmajor/mcp/tools/`
 ### Task Management
 | Tool | Key parameters | Purpose |
 |---|---|---|
-| `query_tasks` | `filters`, `sort`, `limit`, `offset` | Search and paginate tasks |
-| `get_task` | `task_id` | Fetch single task with all fields |
-| `add_task` | `task_input: TaskInputDTO` | Create task |
-| `update_task` | `task_id`, `task_input: TaskInputDTO` | Modify task |
-| `done_task` | `task_id` | Mark completed |
-| `delete_task` | `task_id` | Soft delete |
-| `start_task` / `stop_task` | `task_id` | Track active work |
-| `next_task` | `filters` | Highest-urgency unblocked task |
-| `get_stats` | `filters` | Aggregate counts by status/project/priority |
+| `query_tasks` | `filters`, `sort`, `limit`, `offset` | Search tasks; prefer `+@` tags over native contexts (`organization_guide`, `context_tags`) |
+| `get_task` | `task_id` | Inspect one task before editing, completing, or deleting (`capture_workflow`) |
+| `add_task` | `task_input: TaskInputDTO` | Create via `task_input`; use Inbox if unsure (`capture_workflow`) |
+| `update_task` | `task_id`, `task_input: TaskInputDTO` | Change at least one field; resolve dates first (`organization_guide`) |
+| `done_task` | `task_id` | Complete finished work; do not delete completed tasks (`capture_workflow`) |
+| `delete_task` | `task_id` | Soft-delete only mistakes or duplicates (`capture_workflow`) |
+| `start_task` / `stop_task` | `task_id` | Track the single active task (`capture_workflow`) |
+| `next_task` | `filters` | Recommend the next actionable task (`capture_workflow`) |
+| `get_stats` | `filters` | Review/dashboard counts by status, project, priority (`review_workflow`) |
 
 **TaskQueryFilters:** `project`, `projects`, `priority`, `status`, `tags_any`, `tags_all`, `due_before`, `due_after`, `text`, `has_depends`, `is_blocked`  
 **Sort options:** `due`, `-due`, `priority`, `-priority`, `project`, `urgency`, `description`, `status`, `entry`
@@ -29,8 +29,8 @@ Source: `taskmajor/mcp/tools/`
 ### Date Tools
 | Tool | Purpose |
 |---|---|
-| `resolve_date` | Convert TaskWarrior date expression to ISO 8601 (e.g. `eom`, `friday`, `now+3d`) |
-| `validate_date` | Check if string is a valid TaskWarrior date expression |
+| `resolve_date` | Safety gate: always resolve dates before add/update (`date_syntax`) |
+| `validate_date` | Safety gate: validate user-supplied dates before add/update (`date_syntax`) |
 
 ### Context Tools
 | Tool | Purpose |
@@ -50,15 +50,15 @@ Source: `taskmajor/mcp/tools/`
 ### Metadata & Diagnostic
 | Tool | Purpose |
 |---|---|
-| `get_projects` / `get_tags` / `get_udas` | List active projects, tags, UDA definitions |
+| `get_projects` / `get_tags` / `get_udas` | Discover existing metadata before inventing new values (`organization_guide`, `context_tags`, `energy_uda`) |
 | `get_metadata` | API capabilities, resource URIs, filter/sort options |
-| `report_error` | Log a tool error to the agent error log |
+| `report_error` | Log unexpected tool failures with exact args and raw error text (`error_reporting`) |
 
 ### Sync (optional — only registered when a sync backend is configured)
 | Tool | Purpose |
 |---|---|
-| `sync` | Trigger an immediate TaskWarrior synchronization |
-| `sync_status` | Return sync health: mode, last_sync, consecutive_failures, sync_configured |
+| `sync` | Manual-only sync after user confirmation (`sync_workflow`) |
+| `sync_status` | Check sync health/config before any manual sync (`sync_workflow`) |
 
 ---
 
@@ -81,3 +81,12 @@ Resources are declared in profile manifests and registered dynamically. URIs bel
 
 Productivity profile adds: `taskmajor://dashboard/overview`, `taskmajor://review/daily`, `taskmajor://review/weekly`  
 Project-mgmt profile adds: `taskmajor://roadmap/sprint`, `taskmajor://analytics/effort`, `taskmajor://queue/blockers`
+
+---
+
+## See Also
+
+- [Profiles](PROFILES.md) — how to declare and whitelist tools/resources in manifest.yaml
+- [Architecture](ARCHITECTURE.md) — tool/resource registration flow, ProfileManager, ResourceMapper
+- [Agent Configuration](AGENT_CONFIGURATION.md) — server transport setup and CLI integration
+- [Dependencies](DEPENDENCIES.md) — pytaskwarrior integration, tool implementation details

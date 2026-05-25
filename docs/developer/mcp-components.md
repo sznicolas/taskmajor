@@ -358,3 +358,8 @@
 
 
 
+## See Also
+
+- [API Reference](../api-reference/index.md) — User-facing tool and resource documentation
+- [Profile System](../user-guides/profiles/profile-system.md) — How profiles expose tools and resources
+- [Architecture](architecture.md) — Component registry and initialization order

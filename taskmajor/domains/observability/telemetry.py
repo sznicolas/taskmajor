@@ -114,7 +114,7 @@ def configure_telemetry(
     # --- Console handler (always active, no OTel dependency) ---
     root_logger = logging.getLogger()
     root_logger.setLevel(log_level)
-    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler = logging.StreamHandler(sys.stderr)
     console_handler.setLevel(log_level)
     console_handler.setFormatter(_build_console_formatter(log_format))
     console_handler.addFilter(_SpanContextFilter())

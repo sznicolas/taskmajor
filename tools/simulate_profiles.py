@@ -77,6 +77,7 @@ class ProfileContext:
     contexts: list[dict[str, str]]
     overlaps: dict[str, list[str]]
     resources: dict[str, Any]
+    resource_source: dict[str, str]
     final_instructions: str
     fragments: list[tuple[str, str]]
     warnings: list[str] = field(default_factory=list)
@@ -197,6 +198,7 @@ def load_profile_context(profile_name: str) -> ProfileContext:
         contexts=contexts,
         overlaps=overlaps,
         resources=resource_defs,
+        resource_source=resource_source,
         final_instructions=final_instructions,
         fragments=fragments,
         warnings=warnings,
@@ -284,13 +286,11 @@ def render_profile_report(ctx: ProfileContext, format: str = "markdown") -> str:
     md.append("")
 
     # Contexts
-    md.append("## Contexts")
-    ctx_rows = [[c["name"], c["profile"]] for c in ctx.contexts]
-    if ctx_rows:
+    if ctx.contexts:
+        ctx_rows = [[c["name"], c["profile"]] for c in ctx.contexts]
+        md.append("## Contexts")
         md.extend(_md_table(["name", "defined_in"], ctx_rows))
-    else:
-        md.append("- None")
-    md.append("")
+        md.append("")
 
     # URI overlaps
     if ctx.overlaps:
@@ -304,14 +304,14 @@ def render_profile_report(ctx: ProfileContext, format: str = "markdown") -> str:
     res_rows: list[list[str]] = []
     for uri, definition in (ctx.resources or {}).items():
         params = json.dumps(getattr(definition, "backend_params", {}) or {}, sort_keys=True)
-        src = getattr(definition, "name", "") if definition is not None else ""
+        src = ctx.resource_source.get(uri, "")
         res_rows.append(
             [
                 uri,
                 getattr(definition, "backend_function", ""),
                 params,
+                getattr(definition, "name", ""),
                 src,
-                (ctx.overlaps.get(uri, [""])[0] if uri in ctx.overlaps else ""),
             ]
         )
     if res_rows:

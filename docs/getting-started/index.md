@@ -35,22 +35,9 @@ docker pull ghcr.io/sznicolas/taskmajor:latest
 docker run -d -p 8888:8888 ghcr.io/sznicolas/taskmajor:latest
 ```
 
-Mount a workspace to persist data and custom profiles:
-```bash
-docker run -d \
-  -p 8888:8888 \
-  -v ~/.config/myproject:/workspace \
-  ghcr.io/sznicolas/taskmajor:latest \
-  taskmajor -c /workspace
-```
+For Docker setup and custom configurations, see the repository or Docker Hub directly.
 
-Or build from source:
-```bash
-docker build -t taskmajor .
-docker run -d -v $PWD/taskdata:/data -p 8888:8888 taskmajor
-```
-
-## From source
+## From Source
 
 ```bash
 git clone https://github.com/sznicolas/taskmajor.git
@@ -61,6 +48,9 @@ uv run taskmajor
 
 ## Next steps
 
+- [Quick Start Guide](getting-started.md) — 5-minute walkthrough with examples
 - [Configuration & CLI](../CLI_USAGE.md) — workspace dir, config file, all flags
 - [Profiles](../user-guides/profiles/profile-system.md) — customize what your agent can do
+- [Deployment Guide](../deployment/build-from-source.md) — building and running TaskMajor
+- [API Reference](../api-reference/index.md) — full tools and resources reference
 - Agent configuration — consult your agent's documentation

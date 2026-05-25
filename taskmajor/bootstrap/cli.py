@@ -11,10 +11,42 @@ from copy import deepcopy
 
 from taskmajor.domains.taskwarrior.config import SyncConfig
 
+# Verbosity flag → Python logging level name.
+_VERBOSITY_LEVELS = {
+    0: None,        # unset — use config/--log-level
+    1: "INFO",
+    2: "DEBUG",
+    3: "NOTSET",    # -vvv: show every record including library internals
+}
+
 
 def _build_server_parser() -> argparse.ArgumentParser:
     """Build the full argument parser for the TaskMajor server."""
+    from importlib.metadata import version as _pkg_version
+
+    try:
+        _version = _pkg_version("taskmajor")
+    except Exception:
+        _version = "unknown"
+
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-V", "--version",
+        action="version",
+        version=f"%(prog)s {_version}",
+        help="Show program version and exit",
+    )
+    parser.add_argument(
+        "-v",
+        dest="verbosity",
+        action="count",
+        default=0,
+        help=(
+            "Increase log verbosity. "
+            "-v=INFO, -vv=DEBUG, -vvv=NOTSET. "
+            "Overrides --log-level."
+        ),
+    )
     parser.add_argument("--taskrc", help="TaskWarrior config file path")
     parser.add_argument("--taskdata", help="TaskWarrior data directory path")
     parser.add_argument(
@@ -30,7 +62,7 @@ def _build_server_parser() -> argparse.ArgumentParser:
         metavar="HOST",
         help="Server host address",
     )
-    parser.add_argument("--log-level", help="Log level")
+    parser.add_argument("--log-level", help="Log level (e.g. DEBUG, INFO, WARNING)")
     parser.add_argument("--profile", help="Profile name to use")
     parser.add_argument("--transport", help="MCP transport (stdio, streamable-http, sse)")
     parser.add_argument("--no-profiles", action="store_true", help="Disable profile loading")
@@ -102,6 +134,12 @@ def _build_server_parser() -> argparse.ArgumentParser:
     # command line exposes them in process listings (ps aux) and shell history.
     # Set encryption_secret in config.yaml instead.
     return parser
+
+
+def verbosity_to_log_level(verbosity: int) -> str | None:
+    """Return a log level name for the given -v count, or None if unset."""
+    clamped = min(verbosity, max(_VERBOSITY_LEVELS))
+    return _VERBOSITY_LEVELS[clamped]
 
 
 def parse_server_args() -> argparse.Namespace:

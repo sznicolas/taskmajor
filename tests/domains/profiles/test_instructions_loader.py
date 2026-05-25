@@ -113,7 +113,7 @@ def test_base_has_date_usage():
 
     instructions = loader.get_instructions()
     assert instructions is not None
-    assert "TaskWarrior Date Expressions" in instructions
+    assert "TaskWarrior Dates" in instructions
     assert "resolve_date" in instructions
     assert loader.source_profile == "base"
 
