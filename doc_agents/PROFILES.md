@@ -47,7 +47,6 @@ Each child inherits and extends its parent. Instructions and prompts accumulate 
 
 | Profile | Extends | Purpose |
 |---|---|---|
-<<<<<<< HEAD
 | `base` | — | Minimal CRUD plus shared capture workflow prompt |
 | `minimal` | base | Same as base, explicit minimal scope |
 | `standard` | base | Universal: adds stats, date tools, metadata, and prompt guides for dates/org/reviews/sync |
@@ -56,14 +55,13 @@ Each child inherits and extends its parent. Instructions and prompts accumulate 
 
 Shared built-in prompt names now include: `capture_workflow`, `organization_guide`, `date_syntax`, `context_tags`, `review_workflow`, `sync_workflow`, `error_reporting`, `energy_uda`, plus profile-specific prompts like `daily_review` and `weekly_review`.
 
-=======
-| `base` | — | Minimal CRUD: add/update/delete/query tasks |
+| `base` | — | Minimal CRUD plus shared capture workflow prompt |
 | `minimal` | base | Same as base, explicit minimal scope |
-| `standard` | base | Universal: adds stats, date tools, contexts, metadata, agenda/roadmap resources |
-| `productivity` | standard | GTD-inspired: adds UDAs, daily/weekly review prompts and resources |
+| `standard` | base | Universal: adds stats, date tools, metadata, and prompt guides for dates/org/reviews/sync |
+| `productivity` | standard | GTD-inspired: adds UDAs, a prompt library for capture/organization/reviews, and daily/weekly review resources |
 | `project-mgmt` | standard | Advanced PM: adds sprint planning, effort analytics, blockers queue |
 
->>>>>>> main
+Shared built-in prompt names now include: `capture_workflow`, `organization_guide`, `date_syntax`, `context_tags`, `review_workflow`, `sync_workflow`, `error_reporting`, `energy_uda`, plus profile-specific prompts like `daily_review` and `weekly_review`.
 ## Profile File Structure
 
 ```
@@ -132,19 +130,8 @@ Skills are not yet formalized as a separate construct — they live as instructi
 
 Child profiles can override or merge parent resources using `merge: true`. URI uniqueness is validated across the full profile chain at startup.
 
-<<<<<<< HEAD
 ## See Also
 
 - [Architecture](ARCHITECTURE.md) — how profiles integrate into the system, initialization flow
 - [Architectural Decisions](ADRs.md) — ADR-001 (profile inheritance), ADR-002 (tool whitelisting)
 - [MCP Interface](MCP_INTERFACE.md) — tools and resources that profiles declare and whitelist
-
-=======
->>>>>>> main
-## Updating This Doc
-
-Update this file when:
-- A new built-in profile is added or its purpose changes
-- The manifest.yaml schema gains new fields
-- The inheritance structure changes
-- The skills concept is formalized
