@@ -134,18 +134,18 @@ Parent:
 ```yaml
 tools:
   - git
-  - docker
+  - rg
 ```
 
 Child:
 
 ```yaml
 tools:
-  - docker
   - jq
+  - rg
 ```
 
-Effect: resulting tools = [`git`, `docker`, `jq`] (order is not guaranteed; duplicates removed).
+Effect: resulting tools = [`git`, `jq`, `rg`] (order is not guaranteed; duplicates removed).
 
 ### UDAs (union with validation)
 Parent:

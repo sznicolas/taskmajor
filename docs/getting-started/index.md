@@ -28,14 +28,6 @@ uv add taskmajor
 uv run taskmajor
 ```
 
-## Docker
-
-```bash
-docker pull ghcr.io/sznicolas/taskmajor:latest
-docker run -d -p 8888:8888 ghcr.io/sznicolas/taskmajor:latest
-```
-
-For Docker setup and custom configurations, see the repository or Docker Hub directly.
 
 ## From Source
 
