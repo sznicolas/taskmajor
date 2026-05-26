@@ -44,6 +44,8 @@ Point your MCP client (Claude Desktop, Hermes, Continue, or any MCP-compatible a
 
 > **That's it.** No TaskWarrior binary to install — the engine is embedded.
 
+> **🤖 Hermes user in a hurry?** → [5-minute Hermes setup](docs/quickstart_hermes.md)
+
 **Want a specific workflow?**
 
 ```bash
@@ -112,6 +114,7 @@ taskmajor -c ~/.config/myproject
 |---|---|
 | First install | **[Getting Started](docs/getting-started/index.md)** |
 | 5-minute walkthrough | **[Quick Start guide](docs/getting-started/getting-started.md)** |
+| Hermes agent users | **[Hermes Quick Start](docs/quickstart_hermes.md)** |
 | Custom workflows | **[Profile System](docs/user-guides/profiles/profile-system.md)** |
 | All profiles reference | **[Profile Reference](docs/user-guides/profiles/reference/)** |
 | Tools & resources API | **[API Reference](docs/api-reference/index.md)** |
