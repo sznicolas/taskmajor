@@ -23,7 +23,6 @@ Resources provide read-only views of task data. Each resource returns JSON.
 |-----|-------------|---------|
 | `taskmajor://context/current` | Current TaskWarrior context info | Context management |
 | `taskmajor://debug/errors` | Error history (agent errors) | Debugging |
-| `taskmajor://history/undo` | Undo stack (completed/deleted tasks) | Undo operations (post-sync) |
 | `taskmajor://now` | Current date/time and timezone | Date references |
 | `taskmajor://roadmap/project` | Tasks grouped by project | High-level roadmap by project |
 | `taskmajor://roadmap/priority` | Tasks grouped by priority | Prioritized roadmap |

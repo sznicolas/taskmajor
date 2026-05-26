@@ -2,18 +2,6 @@
 
 ## Resources
 
-### get_history_undo
-
-- URI: `taskmajor://history/undo`
-
-- Source: `taskmajor/mcp/resources/history_resources.py:28`
-
-- Signature: () -> str
-
-- Metadata: {"uri": "taskmajor://history/undo", "name": "Undo Stack", "description": "Recent reversible actions (done/deleted tasks)", "mime_type": "application/json"}
-
-
-
 ### get_now
 
 - URI: `taskmajor://now`

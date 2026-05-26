@@ -32,8 +32,7 @@ taskmajor/
     ├── resources/               # Static resource definitions
     │   ├── context_resources.py # TaskWarrior context (static)
     │   ├── date_resources.py    # Date/time (static)
-    │   ├── debug_resources.py   # Error history (static)
-    │   └── history_resources.py # Undo stack (static)
+    │   └── debug_resources.py   # Error history (static)
     ├── tools/                   # Tool definitions
     │   ├── task_tools.py        # Task CRUD and queries
     │   ├── context_tools.py     # Context management
@@ -179,7 +178,6 @@ Resources come from two sources:
 | `context_resources.py` | `taskmajor://context/current` | Active TaskWarrior context |
 | `date_resources.py` | `taskmajor://now` | Current date/time and timezone |
 | `debug_resources.py` | `taskmajor://debug/errors` | Agent error history |
-| `history_resources.py` | `taskmajor://history/undo` | Undo stack |
 
 ### Profile-declared resources (registered dynamically from `profiles/*/manifest.yaml`)
 

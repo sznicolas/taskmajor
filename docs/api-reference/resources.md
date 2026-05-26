@@ -203,23 +203,6 @@ History of errors reported by the agent (JSONL format, most recent first).
 
 ---
 
-### `taskmajor://history/undo`
-Undo stack (if configured on TaskService).
-
-```json
-{
-  "entries": [
-    {
-      "action": "completed_task",
-      "task_id": "abc123",
-      "timestamp": "2026-02-28T14:00:00Z"
-    }
-  ]
-}
-```
-
----
-
 ## Backend Functions
 
 Profile resources use these TaskService backend functions (ALLOWED_BACKENDS):
