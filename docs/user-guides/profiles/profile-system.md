@@ -2,7 +2,7 @@
 
 This page gives a short overview of profiles. For the authoritative, detailed composition rules see:
 
-- [Profile composition rules](../../developer/profile-composition.md)
+- [Profile composition rules](profile-composition.md)
 
 ## Custom profiles after `pip install`
 
@@ -83,7 +83,7 @@ extends:
 
 ### `tools`
 
-List of MCP tool names to enable. Tools are unioned with the parent profile (duplicates removed). See [API Reference → Tools](../../api-reference/tools.md) for the full list.
+List of MCP tool names to enable. Tools are unioned with the parent profile (duplicates removed). See [Tools Reference](tools.md) for the full list.
 
 ```yaml
 tools:
@@ -121,7 +121,7 @@ tools:
 
 ### `resources`
 
-Read-only MCP views accessible to agents via `read_mcp_resource(uri)`. Each resource maps a URI to a backend function. See [API Reference → Resources](../../api-reference/resources.md#backend-functions) for available backend functions.
+Read-only MCP views accessible to agents via `read_mcp_resource(uri)`. Each resource maps a URI to a backend function. See [Resources Reference](resources.md#backend-functions) for available backend functions.
 
 ```yaml
 resources:
@@ -280,8 +280,8 @@ prompts:
 
 ## Tools and validation
 
-- Resources declared in manifests use backend functions documented in [API Reference → Resources](../../api-reference/resources.md#backend-functions).
-- Available tools are listed in [API Reference → Tools](../../api-reference/tools.md).
+- Resources declared in manifests use backend functions documented in [Resources Reference](resources.md#backend-functions).
+- Available tools are listed in [Tools Reference](tools.md).
 - Resource parameters are validated during profile load. See `taskmajor/domains/profiles/resource_mapper.py` for exact rules.
 - Use `backend.params.filters` for `get_stats` rather than passing unknown top-level keys (e.g. `type`).
 
@@ -304,6 +304,9 @@ For composition semantics, examples, and contributor checklist see the Profile c
 - [Installation Guide](../../getting-started/index.md) — Getting TaskMajor running
 - [CLI Reference](../../CLI_USAGE.md) — Command-line flags for profile selection
 - [Configuration Guide](../../getting-started/configuration.md) — Workspace setup and config.yaml
-- [Profile Composition Rules](../../developer/profile-composition.md) — Advanced composition, overrides, merging
-- [API Reference](../../api-reference/index.md) — Tools and resources for profile manifests
+- [Profile Composition Rules](profile-composition.md) — Advanced composition, overrides, merging
+- [Tools Reference](tools.md) — Available tools for profile manifests
+- [Resources Reference](resources.md) — Available backend functions for profile manifests
+- [UDAs Reference](udas.md) — UDA types, inheritance, and declaration
+- [Prompts Reference](prompts.md) — Prompt declaration and inheritance
 - [Built-in Profile References](reference/) — Details on base, minimal, standard, productivity, project-mgmt
