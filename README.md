@@ -59,9 +59,8 @@ taskmajor --profile project-mgmt  # sprints, effort tracking, blockers queue
 ---
 
 ## 📸 Demo
-
-<!-- TODO: Add a screenshot or animated GIF here showing TaskMajor in action with an MCP client -->
-> *Screenshot or animated demo coming soon.*
+![](docs/images/screenshot_01.png)  
+![](docs/images/screenshot_02.png)  
 
 ---
 
