@@ -108,5 +108,4 @@ taskmajor --sync-local-dir ~/.task_mcp/sync_server
 - [Installation Guide](getting-started/index.md) — Get started with pip, uv, or from source
 - [Configuration](getting-started/configuration.md) — YAML configuration and environment setup
 - [Profile System](user-guides/profiles/profile-system.md) — Customize behavior through profiles
-- [Deployment Guide](deployment/build-from-source.md) — Building and running TaskMajor from source
-- [API Reference](api-reference/index.md) — Full tools and resources reference
+- [Tools Reference](user-guides/profiles/tools.md) — Full tools and resources reference

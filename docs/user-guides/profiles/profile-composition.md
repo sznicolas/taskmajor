@@ -134,18 +134,18 @@ Parent:
 ```yaml
 tools:
   - git
-  - docker
+  - rg
 ```
 
 Child:
 
 ```yaml
 tools:
-  - docker
   - jq
+  - rg
 ```
 
-Effect: resulting tools = [`git`, `docker`, `jq`] (order is not guaranteed; duplicates removed).
+Effect: resulting tools = [`git`, `jq`, `rg`] (order is not guaranteed; duplicates removed).
 
 ### UDAs (union with validation)
 Parent:
@@ -263,7 +263,6 @@ resources:
 
 ## See Also
 
-- [Profile System](../user-guides/profiles/profile-system.md) — User-facing profile guide
-- [API Reference → Resources](../api-reference/resources.md) — Available backend functions
-- [API Reference → Tools](../api-reference/tools.md) — Available tools
-- [Architecture](architecture.md) — Profile loading in the initialization sequence
+- [Profile System](profile-system.md) — User-facing profile guide
+- [Resources Reference](resources.md) — Available backend functions
+- [Tools Reference](tools.md) — Available tools

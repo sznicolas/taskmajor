@@ -101,4 +101,3 @@ The container reads `config.yaml` from `/app/config`.
 - [Quick Start](getting-started.md) — 5-minute walkthrough
 - [CLI Reference](../CLI_USAGE.md) — All command-line flags
 - [Profile System](../user-guides/profiles/profile-system.md) — Customization through profiles
-- [Deployment Guide](../deployment/build-from-source.md) — Building and running TaskMajor

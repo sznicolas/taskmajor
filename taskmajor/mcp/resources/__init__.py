@@ -1,12 +1,11 @@
 """
 taskmajor.mcp.resources - Static MCP resource registrations
 
-This module registers the 4 static resources that cannot be declaratively defined
+This module registers the 3 static resources that cannot be declaratively defined
 in profile YAML because they require backends that are not TaskService methods:
 - taskmajor://now (taskwarrior_client.task_calc + task_config.get_timezone)
 - taskmajor://debug/errors (AgentErrorLog service)
 - taskmajor://context/current (taskwarrior_client.get_contexts / get_current_context)
-- taskmajor://history/undo (conditional undo_stack on TaskService)
 
 All other resources (agenda, status, queue, roadmap, analytics, config) are
 declared in profile manifests and registered dynamically by _apply_profile().
@@ -37,10 +36,10 @@ def register_resources(mcp: FastMCP, task_service: TaskService, error_log: Agent
     # Debug / Diagnostic (uses AgentErrorLog)
     from taskmajor.mcp.resources.debug_resources import register_debug_resources
 
-    # History (undo) — optional (uses TaskService.undo_stack if available)
-    from taskmajor.mcp.resources.history_resources import register_history_resources
+    # History (undo) — DISABLED (see ROADMAP.md: sync integration required)
+    # from taskmajor.mcp.resources.history_resources import register_history_resources
 
     register_context_resources(mcp, task_service.taskwarrior_client)
     register_date_resources(mcp, task_service.taskwarrior_client, task_service.task_config)
     register_debug_resources(mcp, error_log)
-    register_history_resources(mcp, task_service)
+    # register_history_resources(mcp, task_service)  # DISABLED
